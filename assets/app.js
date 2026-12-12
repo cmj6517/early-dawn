@@ -179,8 +179,8 @@
      --------------------------------------------------------- */
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
-  const won = (n) => Number(n || 0).toLocaleString('ko-KR') + '원';
-  const pad = (n) => String(n).padStart(2, '0');
+  function won(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
+  function pad(n) { return String(n).padStart(2, '0'); }
 
   function todayISO() {
     const d = new Date();

@@ -1279,10 +1279,6 @@ body.mode-partner .cta-band { display: none; }
 body.mode-partner .mobile-customer-links { display: none; }
 body.mode-partner .mobile-partner-links { display: flex; }
 
-@media (max-width: 900px) {
-  body.mode-partner .nav-partner { display: none; }
-}
-
 /* ---------- partner landing ---------- */
 .nav-partner { display: none; }
 body.mode-partner .nav-partner { display: flex; }
@@ -1666,6 +1662,7 @@ html { scroll-behavior: smooth; }
 
 @media (max-width: 900px) {
   .mode-switch { display: none; }
+  body.mode-partner .nav-partner { display: none; }
   .partner-grid { grid-template-columns: minmax(0, 1fr); }
   .settle-card { position: static; }
   .app-inner { grid-template-columns: 1fr; gap: 1.6rem; }

@@ -1197,6 +1197,7 @@
         bank: '카카오뱅크',
         account: '3333012345678',
         xp: 320,
+        demo: true,
         wallet: { earned: 0, fee: 0, available: 0, paid: 0, settlements: [], payouts: [] },
         rating: { count: 0, sum: 0 }
       });
@@ -1491,9 +1492,12 @@
     const digits = id.replace(/[^0-9]/g, '');
     const idOk = (p.email && id.toLowerCase() === String(p.email).toLowerCase()) ||
       (digits.length >= 9 && (p.phone || '').replace(/[^0-9]/g, '') === digits);
-    const passOk = pass && p.passHash && hashPass(pass) === p.passHash;
+    /* 비밀번호를 정하지 않은 기존·시드 파트너는 테스트 비밀번호(dawn1234)로 들어오게 합니다. */
+    const storedHash = p.passHash || hashPass(PARTNER_DEMO_PASS);
+    const passOk = pass && storedHash === hashPass(pass);
     if (!idOk) { $('#partnerLoginErr').textContent = '등록된 파트너 이메일 또는 연락처와 다릅니다.'; return; }
     if (!passOk) { $('#partnerLoginErr').textContent = '비밀번호가 맞지 않습니다. (테스트 비밀번호 ' + PARTNER_DEMO_PASS + ')'; return; }
+    if (!p.passHash) { p.passHash = storedHash; partnerStore.set(p); }
     partnerSession.set({ email: p.email || '', at: new Date().toISOString() });
     toast(p.name + ' 파트너 님, 파트너 센터에 로그인했습니다.');
     showPartnerSub('dash');
@@ -1595,7 +1599,7 @@
     };
     const cards = [];
     const me = partnerStore.get();
-    if (me) {
+    if (me && (!me.demo || partnerSession.get())) {
       const s = partnerStats(me);
       const fieldLabels = (me.fields || []).map((f) => (PARTNER_FIELDS.filter((x) => x.key === f)[0] || {}).label || f).join(' · ') || '활동 분야 미설정';
       cards.push(card(me.name + ' 파트너', fieldLabels, (me.districts || []).slice(0, 3).join(' · ') || '지역 미설정', me.xp, s.avg, s.done, s.temp,

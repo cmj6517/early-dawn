@@ -62,10 +62,7 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background:
-    radial-gradient(900px 480px at 88% -6%, rgba(255, 214, 160, 0.35), transparent 68%),
-    radial-gradient(760px 460px at 2% 14%, rgba(186, 208, 255, 0.34), transparent 70%),
-    linear-gradient(180deg, #FFFDF8 0%, rgba(255, 255, 255, 0) 45%);
+  background: linear-gradient(180deg, #FFFDF8 0%, rgba(255, 253, 248, 0) 340px);
 }
 
 body.modal-open { overflow: hidden; }

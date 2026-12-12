@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#070B16" />
 <meta name="robots" content="noindex, nofollow" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070B16'/%3E%3Cpath d='M40 45a17 17 0 1 1-13-27 14 14 0 0 0 13 27Z' fill='%23E9C87F'/%3E%3C/svg%3E" />
-<link rel="stylesheet" href="assets/style.css?v=20261212e" />
+<link rel="stylesheet" href="assets/style.css?v=20261212h" />
 <style>
 /* ============ 테스트 센터 전용 ============ */
 .t-main { position: relative; z-index: 1; }
@@ -639,7 +639,7 @@
     var doneLines = washLines([{ label: '내부 청소', amount: 20000 }, { label: '유리 발수 코팅', amount: 29000 }]);
     var done = {
       id: 'test_vip_done', no: 'ED-' + yesterday.replace(/-/g, '') + '-0142', service: 'wash', status: 'done', sample: true,
-      createdAt: isoHoursAgo(36), date: yesterday, slot: '05:00',
+      createdAt: isoHoursAgo(36), date: yesterday,
       place: { district: '서초구', complex: '반포자이', dong: '108동', ho: '1203호', parkSpot: '지하 2층 B2-17 기둥 앞', doorSpot: '', accessNote: '공동현관 비밀번호 1234# · 지하주차장 2번 게이트', phone: '010-4059-1234' },
       options: { vehicle: '세단', plate: '12가3456', interior: true, sanitize: false, coating: true, wheel: false },
       optionSummary: '세단 · 12가3456 / 내부 청소 / 유리 발수 코팅',
@@ -661,7 +661,7 @@
     ];
     var progress = {
       id: 'test_vip_progress', no: 'ED-' + today.replace(/-/g, '') + '-0231', service: 'trash', status: 'progress', sample: true,
-      createdAt: isoHoursAgo(5), date: today, slot: '02:30',
+      createdAt: isoHoursAgo(5), date: today,
       place: { district: '송파구', complex: '잠실 엘스', dong: '105동', ho: '802호', parkSpot: '', doorSpot: '현관 앞 우측, 택배함 옆', accessNote: '공동현관 자유 출입 (카드 태그)', phone: '010-4059-1234' },
       options: { types: ['일반 쓰레기', '음식물', '재활용 · 플라스틱·비닐'], extraBags: 2, sack: true, foodBag: true },
       optionSummary: '일반 쓰레기, 음식물, 재활용 · 플라스틱·비닐 / 추가 봉투 2개 / 전용 수거백 / 음식물 봉투',
@@ -671,7 +671,7 @@
     var errandLines = [{ label: '우유·빵 문 앞 배치', amount: 6000 }, { label: '세탁물 수거·새벽 배송', amount: 12000 }];
     var scheduled = {
       id: 'test_vip_scheduled', no: 'ED-' + today.replace(/-/g, '') + '-0018', service: 'errand', status: 'scheduled', sample: true,
-      createdAt: isoHoursAgo(2), date: today, slot: '05:00',
+      createdAt: isoHoursAgo(2), date: today,
       place: { district: '용산구', complex: '이촌 한가람', dong: '201동', ho: '1502호', parkSpot: '', doorSpot: '현관 앞', accessNote: '경비실 사전 등록 완료', phone: '010-4059-1234' },
       options: { items: ['breakfast', 'laundry'], custom: '' },
       optionSummary: '우유·빵 문 앞 배치 / 세탁물 수거·새벽 배송',
@@ -705,7 +705,7 @@
 
     var done = {
       id: 'test_p_done', no: 'ED-' + yesterday.replace(/-/g, '') + '-0093', service: 'wash', status: 'done', sample: true,
-      createdAt: isoHoursAgo(30), date: yesterday, slot: '04:30',
+      createdAt: isoHoursAgo(30), date: yesterday,
       place: { district: '서초구', complex: '반포자이', dong: '108동', ho: '1203호', parkSpot: '지하 2층 B2-17 기둥 앞', doorSpot: '', accessNote: '공동현관 비밀번호 1234#', phone: '010-4059-1234' },
       options: { vehicle: '세단', plate: '12가3456', interior: true, sanitize: false, coating: true, wheel: false },
       optionSummary: '세단 · 12가3456 / 내부 청소 / 유리 발수 코팅',
@@ -724,7 +724,7 @@
     var callWashLines = washLines([{ label: '내부 청소', amount: 20000 }]);
     var callWash = {
       id: 'test_p_call_wash', no: 'ED-' + today.replace(/-/g, '') + '-0307', service: 'wash', status: 'scheduled', sample: true,
-      createdAt: isoHoursAgo(3), date: today, slot: '03:00',
+      createdAt: isoHoursAgo(3), date: today,
       place: { district: '서초구', complex: '반포 래미안원베일리', dong: '102동', ho: '801호', parkSpot: '지하 1층 A-12 기둥 앞', doorSpot: '', accessNote: '지하주차장 1번 게이트, 경비실 방문 차량 등록 완료', phone: '010-2222-3333' },
       options: { vehicle: '세단', plate: '34나7890', interior: true, sanitize: false, coating: false, wheel: false },
       optionSummary: '세단 · 34나7890 / 내부 청소',
@@ -739,7 +739,7 @@
     ];
     var callTrash = {
       id: 'test_p_call_trash', no: 'ED-' + today.replace(/-/g, '') + '-0311', service: 'trash', status: 'scheduled', sample: true,
-      createdAt: isoHoursAgo(1), date: today, slot: '02:30',
+      createdAt: isoHoursAgo(1), date: today,
       place: { district: '송파구', complex: '잠실 엘스', dong: '105동', ho: '802호', parkSpot: '', doorSpot: '현관 앞 우측, 택배함 옆', accessNote: '공동현관 자유 출입 (카드 태그)', phone: '010-4444-5555' },
       options: { types: ['일반 쓰레기', '음식물'], extraBags: 2, sack: false, foodBag: true },
       optionSummary: '일반 쓰레기, 음식물 / 추가 봉투 2개 / 음식물 봉투',
@@ -849,7 +849,7 @@
     },
     {
       n: 2, title: '서비스 신청 & 잔액 부족 자동 충전', account: '신규 입주민 권장',
-      desc: '<b>신규 입주민</b>으로 로그인한 뒤 밤사이 맡기기 → 4단계 입력 → 신청 완료하기. 잔액이 0원이라 <b>충전 모달이 자동으로 열리고</b>, 충전하면 신청이 그대로 이어집니다.',
+      desc: '<b>신규 입주민</b>으로 로그인한 뒤 밤사이 맡기기 → 3단계 입력(서비스 → 위치 → 옵션·확인) → 신청 완료하기. 잔액이 0원이라 <b>충전 모달이 자동으로 열리고</b>, 충전하면 신청이 그대로 이어집니다.',
       links: [{ label: '신청 화면 열기', href: '/#booking', primary: true }, { label: '서비스 안내', href: '/#services' }]
     },
     {

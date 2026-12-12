@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="얼리 던" />
-<link rel="stylesheet" href="assets/style.css?v=20261212g" />
+<link rel="stylesheet" href="assets/style.css?v=20261212h" />
 <!-- 도로명 주소 검색: 카카오(다음) 우편번호 서비스 — API 키 불필요 (2027년부터 t1.daumcdn.net 종료 안내에 따라 kakaocdn 사용) -->
 <link rel="preconnect" href="https://t1.kakaocdn.net" crossorigin />
 <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
@@ -153,7 +153,7 @@
         <div class="service-body">
           <p class="service-kicker">01 · 야간 방문 세차</p>
           <h3>지하주차장에서, 새벽 사이</h3>
-          <p>기둥 번호만 알려 주세요. 밤 12시부터 새벽 5시 30분 사이에 세차를 끝내고, 전/후 사진을 남겨 둡니다.</p>
+          <p>기둥 번호만 알려 주세요. 밤 22:00부터 새벽 06:00 사이에 세차를 끝내고, 전/후 사진을 남겨 둡니다.</p>
           <ul class="service-list">
             <li>외부 세차 기본 · 내부 청소 · 실내 살균 · 발수 코팅</li>
             <li>주차 위치·기둥 번호 기반 방문</li>
@@ -223,7 +223,7 @@
       </li>
       <li class="process-item reveal">
         <span class="process-num">02</span>
-        <h3>자정부터 새벽 5시 30분 사이 방문</h3>
+        <h3>밤 10시부터 새벽 6시 사이 방문</h3>
         <p>공동현관·지하주차장 출입 안내에 적어 주신 방법으로 조용히 출입합니다. 초인종은 누르지 않습니다.</p>
       </li>
       <li class="process-item reveal">
@@ -244,7 +244,7 @@
     <div class="section-head reveal">
       <p class="eyebrow">BOOKING</p>
       <h2>밤사이 맡기기</h2>
-      <p class="section-sub">4단계, 2분이면 끝납니다. 신청 후 새벽 리포트까지 이 화면에서 확인하실 수 있습니다.</p>
+      <p class="section-sub">3단계, 2분이면 끝납니다. 신청 후 새벽 리포트까지 이 화면에서 확인하실 수 있습니다.</p>
     </div>
 
     <div class="booking-shell reveal" id="bookingShell">
@@ -252,8 +252,7 @@
         <ol class="wizard-steps" id="wizardSteps">
           <li class="wizard-step is-active" data-step-indicator="1"><span>1</span><em>서비스</em></li>
           <li class="wizard-step" data-step-indicator="2"><span>2</span><em>위치</em></li>
-          <li class="wizard-step" data-step-indicator="3"><span>3</span><em>시간</em></li>
-          <li class="wizard-step" data-step-indicator="4"><span>4</span><em>옵션·확인</em></li>
+          <li class="wizard-step" data-step-indicator="3"><span>3</span><em>옵션·확인</em></li>
         </ol>
 
         <div class="wizard-body">
@@ -356,7 +355,7 @@
 
           <!-- STEP 3 -->
           <div class="wizard-panel" data-step="3">
-            <h3 class="panel-title">언제 완료되면 좋을까요?</h3>
+            <h3 class="panel-title" id="optionsTitle">옵션을 골라 주세요</h3>
             <div class="field">
               <label>작업 날짜</label>
               <div class="chip-row" id="dateChips">
@@ -364,19 +363,9 @@
                 <button type="button" class="chip" data-date-offset="1">내일 밤</button>
                 <button type="button" class="chip" data-date-offset="2">모레 밤</button>
               </div>
-              <input type="date" id="workDate" name="workDate" class="date-input" />
               <p class="field-hint" id="dateHint">밤 10시 이후 접수분은 다음 날 밤에 진행됩니다.</p>
             </div>
-            <div class="field">
-              <label>완료 희망 시간</label>
-              <div class="slot-grid" id="slotGrid"></div>
-              <p class="field-error" data-error-for="slot"></p>
-            </div>
-          </div>
-
-          <!-- STEP 4 -->
-          <div class="wizard-panel" data-step="4">
-            <h3 class="panel-title" id="optionsTitle">옵션을 골라 주세요</h3>
+            <p class="night-window">밤 22:00 ~ 새벽 06:00 사이 처리 (아침 6시 전 완료)</p>
             <div id="optionsPanel" class="options-panel"></div>
             <div class="field">
               <label for="memo">요청 메모</label>
@@ -389,7 +378,7 @@
 
         <div class="wizard-foot">
           <button type="button" class="btn btn-ghost btn-sm" id="wizardBack" hidden>이전</button>
-          <p class="wizard-progress" id="wizardProgress">1 / 4 단계</p>
+          <p class="wizard-progress" id="wizardProgress">1 / 3 단계</p>
           <button type="button" class="btn btn-primary" id="wizardNext">다음</button>
         </div>
       </form>
@@ -399,7 +388,7 @@
         <h3 class="summary-service" id="summaryService">야간 방문 세차</h3>
         <p class="summary-place" id="summaryPlace">위치를 입력해 주세요</p>
         <p class="summary-road" id="summaryRoad" hidden></p>
-        <p class="summary-when" id="summaryWhen">시간을 선택해 주세요</p>
+        <p class="summary-when" id="summaryWhen">밤사이 처리 (06:00 전 완료)</p>
         <div class="summary-lines" id="summaryLines"></div>
         <div class="summary-total">
           <span>예상 금액</span>
@@ -1168,6 +1157,6 @@
 
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<script src="assets/app.js?v=20261212g"></script>
+<script src="assets/app.js?v=20261212h"></script>
 </body>
 </html>

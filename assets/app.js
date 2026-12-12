@@ -45,7 +45,7 @@
 
   const SERVICE_NAME = { wash: '야간 방문 세차', trash: '문 앞 쓰레기 수거', errand: '밤사이 생활 대행' };
   const SERVICE_FIELDS = { wash: ['wash'], trash: ['trash'], errand: ['delivery', 'life'] };
-  const SLOTS = ['01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00', '05:30'];
+  const NIGHT_WINDOW = '밤사이 처리 (06:00 전 완료)';
 
   const STATUS_LABEL = { scheduled: '완료 전', progress: '진행중', done: '새벽 완료', canceled: '취소' };
   const CALL_LABEL = { scheduled: '배정 대기', progress: '작업 진행 중', done: '완료', canceled: '취소' };
@@ -88,7 +88,6 @@
     accessNote: '',
     phone: '',
     date: todayISO(),
-    slot: '',
     saveProfile: true,
     memo: '',
     filter: 'all',
@@ -198,6 +197,12 @@
     const head = [p.district, p.complex].filter(Boolean).join(' · ');
     const tail = [p.dong, p.ho].filter(Boolean).join(' ');
     return [head, tail].filter(Boolean).join(' ') || '위치 미입력';
+  }
+
+  /* 주문의 처리 일정 문구 — 완료 희망 시간 없이 "밤사이 처리" 안내로 통일 */
+  function whenText(order) {
+    const day = order && order.date ? formatDateKR(order.date) + ' 밤 · ' : '';
+    return day + NIGHT_WINDOW;
   }
 
   function toast(message, type) {
@@ -425,7 +430,7 @@
      Wizard
      --------------------------------------------------------- */
   function setStep(n) {
-    state.step = Math.max(1, Math.min(4, n));
+    state.step = Math.max(1, Math.min(3, n));
     $$('.wizard-panel').forEach((p) => p.classList.toggle('is-active', Number(p.dataset.step) === state.step));
     $$('.wizard-step').forEach((ind) => {
       const num = Number(ind.dataset.stepIndicator);
@@ -433,9 +438,9 @@
       ind.classList.toggle('is-done', num < state.step);
     });
     $('#wizardBack').hidden = state.step === 1;
-    $('#wizardNext').textContent = state.step === 4 ? '신청 완료하기' : '다음';
-    $('#wizardProgress').textContent = state.step + ' / 4 단계';
-    if (state.step === 4) renderOptions();
+    $('#wizardNext').textContent = state.step === 3 ? '신청 완료하기' : '다음';
+    $('#wizardProgress').textContent = state.step + ' / 3 단계';
+    if (state.step === 3) renderOptions();
     if (state.step === 2) fillFromProfile(true);
   }
 
@@ -449,12 +454,7 @@
       const digits = state.phone.replace(/[^0-9]/g, '');
       if (digits.length < 9 || digits.length > 11) { $('.field-error[data-error-for="phone"]').textContent = '연락처를 정확히 입력해 주세요.'; toast('연락처를 확인해 주세요. (예: 010-0000-0000)', 'error'); return false; }
     }
-    if (n === 3 && !state.slot) {
-      $('.field-error[data-error-for="slot"]').textContent = '완료 희망 시간을 선택해 주세요.';
-      toast('완료 희망 시간을 선택해 주세요.', 'error');
-      return false;
-    }
-    if (n === 4) {
+    if (n === 3) {
       if (state.service === 'trash' && state.opts.trash.types.length === 0) { toast('수거할 쓰레기 종류를 하나 이상 선택해 주세요.', 'error'); return false; }
       if (state.service === 'errand') {
         const o = state.opts.errand;
@@ -480,9 +480,7 @@
       roadSummary.hidden = !state.roadAddress;
       roadSummary.textContent = state.roadAddress ? '도로명 · ' + state.roadAddress : '';
     }
-    $('#summaryWhen').textContent = state.slot
-      ? formatDateKR(state.date) + ' 밤 · ' + state.slot + ' 완료 희망'
-      : '시간을 선택해 주세요';
+    $('#summaryWhen').textContent = whenText({ date: state.date });
 
     const built = buildLines();
     $('#summaryLines').innerHTML = built.lines.length
@@ -518,7 +516,6 @@
     $('#doorSpot').value = state.doorSpot || '';
     $('#accessNote').value = state.accessNote || '';
     $('#phone').value = state.phone || '';
-    $('#workDate').value = state.date || '';
     $('#memo').value = state.memo || '';
     renderAddressPicked();
     const isWash = state.service === 'wash';
@@ -606,7 +603,7 @@
 
   function nextStep() {
     if (!validateStep(state.step)) return;
-    if (state.step < 4) { setStep(state.step + 1); scrollToWizardTop(); return; }
+    if (state.step < 3) { setStep(state.step + 1); scrollToWizardTop(); return; }
     submitOrder();
   }
 
@@ -647,7 +644,6 @@
       status: 'scheduled',
       createdAt: now.toISOString(),
       date: state.date,
-      slot: state.slot,
       place: {
         district: state.district, complex: state.complex, dong: state.dong, ho: state.ho,
         roadAddress: state.roadAddress, jibunAddress: state.jibunAddress,
@@ -685,7 +681,7 @@
     success.hidden = false;
     $('#successNo').textContent = order.no;
     $('#successDesc').innerHTML =
-      '<strong>' + esc(formatDateKR(order.date)) + ' 밤 · ' + esc(order.slot) + ' 완료 희망</strong><br/>' +
+      '<strong>' + esc(whenText(order)) + '</strong><br/>' +
       esc(placeText(order.place)) + '<br/>' +
       (order.place.roadAddress ? esc(order.place.roadAddress) + '<br/>' : '') +
       SERVICE_NAME[order.service] + ' · ' + won(order.total) + ' 결제 (얼리 던 페이)<br/>' +
@@ -698,13 +694,11 @@
 
   function resetBooking() {
     state.step = 1;
-    state.slot = '';
     state.memo = '';
     $('#bookingSuccess').hidden = true;
     $('#bookingShell').hidden = false;
     $('#agreeTerms').checked = false;
     clearErrors();
-    $$('.slot').forEach((s) => s.classList.remove('is-active'));
     setStep(1);
     renderOptions();
     updateSummary();
@@ -1019,7 +1013,7 @@
     const radio = $('input[name="service"][value="' + key + '"]');
     if (radio) radio.checked = true;
     syncLocationFields();
-    if (state.step === 4) renderOptions();
+    if (state.step === 3) renderOptions();
     updateSummary();
   }
 
@@ -1046,7 +1040,7 @@
 
     const done = {
       id: 'ord_sample_done', no: 'ED-' + yesterday.replace(/-/g, '') + '-0142', service: 'wash', status: 'done', sample: true,
-      createdAt: new Date(now.getTime() - 36 * 3600 * 1000).toISOString(), date: yesterday, slot: '05:00',
+      createdAt: new Date(now.getTime() - 36 * 3600 * 1000).toISOString(), date: yesterday,
       place: { district: '서초구', complex: '반포자이', roadAddress: '서울 서초구 신반포로 270', dong: '108동', ho: '1203호', parkSpot: '지하 2층 B2-17 기둥 앞', accessNote: '공동현관 비밀번호 1234# · 지하주차장 2번 게이트', phone: '010-4059-1234' },
       options: { vehicle: '세단', plate: '12가3456', interior: true, sanitize: false, coating: true, wheel: false },
       optionSummary: '세단 · 12가3456 / 내부 청소 / 유리 발수 코팅',
@@ -1063,7 +1057,7 @@
 
     const progress = {
       id: 'ord_sample_progress', no: 'ED-' + today.replace(/-/g, '') + '-0231', service: 'trash', status: 'progress', sample: true,
-      createdAt: new Date(now.getTime() - 5 * 3600 * 1000).toISOString(), date: today, slot: '02:30',
+      createdAt: new Date(now.getTime() - 5 * 3600 * 1000).toISOString(), date: today,
       place: { district: '송파구', complex: '잠실 엘스', roadAddress: '서울 송파구 올림픽로 99', dong: '105동', ho: '802호', doorSpot: '현관 앞 우측, 택배함 옆', accessNote: '공동현관 자유 출입 (카드 태그)', phone: '010-4059-1234' },
       options: { types: ['일반 쓰레기', '음식물', '재활용 · 플라스틱·비닐'], extraBags: 2, sack: true, foodBag: true },
       optionSummary: '일반 쓰레기, 음식물, 재활용 · 플라스틱·비닐 / 추가 봉투 2개 / 전용 수거백 / 음식물 봉투',
@@ -1073,7 +1067,7 @@
 
     const scheduled = {
       id: 'ord_sample_scheduled', no: 'ED-' + today.replace(/-/g, '') + '-0018', service: 'errand', status: 'scheduled', sample: true,
-      createdAt: new Date(now.getTime() - 2 * 3600 * 1000).toISOString(), date: today, slot: '05:00',
+      createdAt: new Date(now.getTime() - 2 * 3600 * 1000).toISOString(), date: today,
       place: { district: '용산구', complex: '이촌 한가람', roadAddress: '서울 용산구 이촌로 200', dong: '201동', ho: '1502호', doorSpot: '현관 앞', accessNote: '경비실 사전 등록 완료', phone: '010-4059-1234' },
       options: { items: ['breakfast', 'laundry'], custom: '' },
       optionSummary: '우유·빵 문 앞 배치 / 세탁물 수거·새벽 배송',
@@ -1135,7 +1129,7 @@
     }
     empty.hidden = true;
     wrap.innerHTML = filtered.map((o) => {
-      const meta = [formatDateKR(o.date) + ' 밤 · ' + o.slot + ' 완료', placeText(o.place), (o.place && o.place.roadAddress) || '', SERVICE_NAME[o.service]].filter(Boolean);
+      const meta = [whenText(o), placeText(o.place), (o.place && o.place.roadAddress) || '', SERVICE_NAME[o.service]].filter(Boolean);
       const reviewBadge = o.review
         ? '<span class="order-rating">★ ' + o.review.rating.toFixed(1) + '</span>'
         : (o.status === 'done' ? '<button type="button" class="order-review" data-review="' + esc(o.id) + '">리뷰 남기기 +20 XP</button>' : '');
@@ -1190,7 +1184,7 @@
       '<p class="order-modal-sub">' + esc(order.no) + ' · ' + esc(formatDateTimeKR(order.createdAt)) + ' 접수</p></div>' +
       '<span class="status ' + statusClass(order.status) + '">' + STATUS_LABEL[order.status] + '</span></div>' +
       '<dl class="om-meta">' +
-      '<div><dt>완료 희망</dt><dd>' + esc(formatDateKR(order.date)) + ' 밤 ' + esc(order.slot) + '</dd></div>' +
+      '<div><dt>처리 일정</dt><dd>' + esc(whenText(order)) + '</dd></div>' +
       '<div><dt>결제 (얼리 던 페이)</dt><dd>' + won(order.total) + '</dd></div>' +
       '<div class="full"><dt>위치</dt><dd>' + esc(placeText(order.place)) + '</dd></div>' +
       (order.place.roadAddress ? '<div class="full"><dt>도로명 주소</dt><dd>' + esc(order.place.roadAddress) + '</dd></div>' : '') +
@@ -1228,7 +1222,7 @@
     currentReviewOrder = order;
     reviewStars = 5;
     reviewTags = [];
-    $('#reviewSub').textContent = SERVICE_NAME[order.service] + ' · ' + formatDateKR(order.date) + ' 밤 · ' + order.slot + ' 완료';
+    $('#reviewSub').textContent = SERVICE_NAME[order.service] + ' · ' + whenText(order);
     $('#reviewText').value = '';
     $$('#reviewTags button').forEach((b) => b.classList.remove('is-on'));
     renderStars();
@@ -1447,7 +1441,7 @@
       '</div>' +
       '<p class="call-place">' + esc(placeText(o.place)) + '</p>' +
       ((o.place && o.place.roadAddress) ? '<p class="call-meta">도로명 · ' + esc(o.place.roadAddress) + '</p>' : '') +
-      '<p class="call-meta">' + esc(formatDateKR(o.date)) + ' 밤 · ' + esc(o.slot) + ' 완료 희망 · ' + esc(o.optionSummary || '') + '</p>' +
+      '<p class="call-meta">' + esc(whenText(o)) + ' · ' + esc(o.optionSummary || '') + '</p>' +
       '<p class="call-meta">' + phoneLine + (o.place.parkSpot ? ' · ' + esc(o.place.parkSpot) : '') + (o.place.doorSpot ? ' · ' + esc(o.place.doorSpot) : '') + '</p>' +
       (o.memo ? '<p class="call-memo">“' + esc(o.memo) + '”</p>' : '') +
       '</div>' +
@@ -1609,7 +1603,7 @@
       if (e.target.name === 'service') {
         state.service = e.target.value;
         syncLocationFields();
-        if (state.step === 4) renderOptions();
+        if (state.step === 3) renderOptions();
         updateSummary();
       }
     });
@@ -1647,27 +1641,10 @@
     // dates
     $$('#dateChips .chip').forEach((chip) => chip.addEventListener('click', () => {
       state.date = isoFromOffset(Number(chip.dataset.dateOffset));
-      $('#workDate').value = state.date;
       $$('#dateChips .chip').forEach((c) => c.classList.toggle('is-active', c === chip));
       updateSummary();
       updateDateHint();
     }));
-    $('#workDate').addEventListener('change', (e) => {
-      state.date = e.target.value || todayISO();
-      $$('#dateChips .chip').forEach((c) => c.classList.toggle('is-active', isoFromOffset(Number(c.dataset.dateOffset)) === state.date));
-      updateSummary();
-      updateDateHint();
-    });
-
-    // slots
-    $('#slotGrid').innerHTML = SLOTS.map((s) => '<button type="button" class="slot" data-slot="' + s + '">' + s + '</button>').join('');
-    $('#slotGrid').addEventListener('click', (e) => {
-      const btn = e.target.closest('.slot');
-      if (!btn) return;
-      state.slot = btn.dataset.slot;
-      $$('.slot').forEach((s) => s.classList.toggle('is-active', s === btn));
-      updateSummary();
-    });
 
     // options
     const optPanel = $('#optionsPanel');
@@ -1925,8 +1902,6 @@
 
   function syncDateChips() {
     $$('#dateChips .chip').forEach((c) => c.classList.toggle('is-active', isoFromOffset(Number(c.dataset.dateOffset)) === state.date));
-    const input = $('#workDate');
-    if (input) { input.min = todayISO(); input.value = state.date; }
   }
 
   /* ---------------------------------------------------------

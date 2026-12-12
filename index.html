@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>얼리 던 EARLY DAWN — 서울 아파트 밤사이 생활 대행</title>
+<meta name="description" content="얼리 던(EARLY DAWN)은 서울시 아파트 입주민을 위한 이른 새벽 컨시어지입니다. 야간 방문 세차, 문 앞 쓰레기 수거, 밤사이 생활 대행까지 서울 25개 자치구에서 조용히 다녀갑니다." />
+<meta name="theme-color" content="#070B16" />
+<meta property="og:title" content="얼리 던 — EARLY DAWN" />
+<meta property="og:description" content="서울 아파트를 위한 심야 컨시어지. 밤 10시에 맡기면 새벽 6시 전에 끝나 있습니다." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070B16'/%3E%3Cpath d='M40 45a17 17 0 1 1-13-27 14 14 0 0 0 13 27Z' fill='%23E9C87F'/%3E%3C/svg%3E" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="얼리 던" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+
+<!-- 체험 안내 바 -->
+<div class="notice-bar" id="noticeBar">
+  <span class="notice-dot" aria-hidden="true"></span>
+  <p><strong>체험용 시안</strong> · 실제 예약·결제는 이루어지지 않으며, 구글·카카오 로그인은 데모 화면입니다.</p>
+  <button class="notice-close" aria-label="안내 닫기" data-close-notice>&times;</button>
+</div>
+
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="이른 새벽에 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M22.4 24.6a11 11 0 1 1-8.4-17.4 9 9 0 0 0 8.4 17.4Z" fill="url(#gMark)"/><circle cx="24.5" cy="7.5" r="1.3" fill="#E9C87F"/><circle cx="27" cy="12" r="0.9" fill="#7FE3C4"/><defs><linearGradient id="gMark" x1="6" y1="4" x2="24" y2="26" gradientUnits="userSpaceOnUse"><stop stop-color="#F4E0AE"/><stop offset="1" stop-color="#D9B166"/></linearGradient></defs></svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-ko">얼리 던</span>
+        <span class="brand-en">EARLY DAWN</span>
+      </span>
+    </a>
+
+    <nav class="nav nav-customer" aria-label="주요 메뉴">
+      <a href="#services">서비스</a>
+      <a href="#process">이용 방법</a>
+      <a href="#report">새벽 리포트</a>
+      <a href="#pricing">요금</a>
+      <a href="#faq">자주 묻는 질문</a>
+    </nav>
+    <nav class="nav nav-partner" aria-label="파트너 메뉴">
+      <a href="#partner" data-partner-nav="landing">파트너 안내</a>
+      <a href="#partner-fields">활동 분야</a>
+      <a href="#partner-dash" data-partner-nav="dash">콜 대시보드</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="mode-switch" role="tablist" aria-label="이용 모드">
+        <button class="mode-btn is-active" data-mode="customer" role="tab" aria-selected="true">입주민</button>
+        <button class="mode-btn" data-mode="partner" role="tab" aria-selected="false">파트너</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" data-open-dashboard hidden id="headerDashBtn">내 신청 내역</button>
+      <button class="btn btn-primary btn-sm" data-open-login id="headerLoginBtn">로그인</button>
+      <button class="user-chip" data-open-dashboard hidden id="headerUserChip" aria-label="내 계정">
+        <span class="avatar" id="headerAvatar">M</span>
+        <span class="user-chip-name" id="headerUserName">사용자</span>
+      </button>
+      <button class="menu-toggle" id="menuToggle" aria-label="메뉴 열기" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu" hidden>
+    <div class="mobile-modes">
+      <button class="mobile-mode is-active" data-mode="customer">입주민 모드</button>
+      <button class="mobile-mode" data-mode="partner">파트너 모드</button>
+    </div>
+    <a href="#services">서비스</a>
+    <a href="#process">이용 방법</a>
+    <a href="#report">새벽 리포트</a>
+    <a href="#pricing">요금</a>
+    <a href="#faq">자주 묻는 질문</a>
+    <a href="#booking" class="mobile-menu-cta">밤사이 맡기기</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <img src="assets/hero-night.jpg" alt="" />
+      <div class="hero-veil"></div>
+    </div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-status">
+          <span class="live-dot" id="liveDot"></span>
+          <span id="liveStatus">지금 접수 중</span>
+          <span class="hero-clock" id="heroClock">서울 23:41</span>
+        </div>
+        <p class="eyebrow">SEOUL NIGHT CONCIERGE · 22:00 – 06:00</p>
+        <h1>서울이 잠든 사이,<br />집은 <em>이른 새벽</em>에<br />정리됩니다.</h1>
+        <p class="hero-sub">
+          야간 방문 세차, 문 앞 쓰레기 수거, 밤사이 생활 대행까지.<br />
+          서울 아파트 입주민을 위한 심야 컨시어지가 조용히 다녀갑니다.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" data-start-booking>밤사이 맡기기</button>
+          <a class="btn btn-ghost btn-lg" href="#report">새벽 리포트 미리보기</a>
+        </div>
+        <ul class="hero-meta">
+          <li>서울 25개 자치구</li>
+          <li>새벽 6시 전 완료</li>
+          <li>전/후 사진 리포트</li>
+        </ul>
+      </div>
+      <aside class="hero-card" aria-label="지난밤 운영 요약">
+        <p class="hero-card-label">지난밤, 서울에서</p>
+        <p class="hero-card-value">128<span>건</span></p>
+        <p class="hero-card-sub">평균 완료 시각 <strong>04:37</strong></p>
+        <div class="hero-card-split">
+          <div><span>세차</span><strong>64</strong></div>
+          <div><span>수거</span><strong>41</strong></div>
+          <div><span>생활</span><strong>23</strong></div>
+        </div>
+      </aside>
+    </div>
+    <div class="hero-fade" aria-hidden="true"></div>
+  </section>
+
+  <!-- ================= SERVICES ================= -->
+  <section class="section" id="services">
+    <div class="section-head reveal">
+      <p class="eyebrow">SERVICES</p>
+      <h2>밤사이, 세 가지 일을 맡습니다</h2>
+      <p class="section-sub">낮에 시간을 내기 어려운 일들을 새벽 사이에 끝내 드립니다. 모든 작업은 완료 직후 사진 리포트로 확인하실 수 있습니다.</p>
+    </div>
+
+    <div class="service-grid">
+      <article class="service-card reveal" data-service-card="wash">
+        <div class="service-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none"><path d="M9 30h30M13 30l3.4-9.2A5 5 0 0 1 21.1 17h5.8a5 5 0 0 1 4.7 3.8L35 30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="7" y="30" width="34" height="7" rx="2.4" stroke="currentColor" stroke-width="2.2"/><circle cx="15" cy="37" r="2.6" fill="currentColor"/><circle cx="33" cy="37" r="2.6" fill="currentColor"/><path d="M24 8v4M31 11l-2 3M17 11l2 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div class="service-body">
+          <p class="service-kicker">01 · 야간 방문 세차</p>
+          <h3>지하주차장에서, 새벽 사이</h3>
+          <p>기둥 번호만 알려 주세요. 밤 12시부터 새벽 5시 30분 사이에 세차를 끝내고, 전/후 사진을 남겨 둡니다.</p>
+          <ul class="service-list">
+            <li>외부 세차 기본 · 내부 청소 · 실내 살균 · 발수 코팅</li>
+            <li>주차 위치·기둥 번호 기반 방문</li>
+            <li>전/후 사진 리포트 자동 발송</li>
+          </ul>
+          <div class="service-foot">
+            <p class="price-from">기본 <strong>33,000원</strong>부터</p>
+            <button class="btn btn-outline btn-sm" data-select-service="wash">신청하기</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="service-card reveal" data-service-card="trash">
+        <div class="service-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none"><path d="M14 17h20l-1.6 20a3 3 0 0 1-3 2.8H18.6a3 3 0 0 1-3-2.8L14 17Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 17h26M19 17v-3.4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2V17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20.5 24v9M27.5 24v9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div class="service-body">
+          <p class="service-kicker">02 · 문 앞 쓰레기 수거</p>
+          <h3>문 앞에 두고 주무세요</h3>
+          <p>일반·음식물·재활용을 문 앞에서 수거해 단지 배출 규정에 맞춰 내놓습니다. 아침 6시 전 수거 완료를 알려 드립니다.</p>
+          <ul class="service-list">
+            <li>일반 · 음식물 · 재활용(플라스틱·종이·캔) 분리 수거</li>
+            <li>전용 수거백·음식물 봉투 옵션</li>
+            <li>배출 사진과 완료 알림</li>
+          </ul>
+          <div class="service-foot">
+            <p class="price-from">기본 <strong>9,900원</strong>부터</p>
+            <button class="btn btn-outline btn-sm" data-select-service="trash">신청하기</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="service-card reveal" data-service-card="errand">
+        <div class="service-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none"><path d="M12 20h24l-2 17a3 3 0 0 1-3 2.6H17a3 3 0 0 1-3-2.6L12 20Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 20v-3a6 6 0 0 1 12 0v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M19 27h10M19 32h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div class="service-body">
+          <p class="service-kicker">03 · 밤사이 생활 대행</p>
+          <h3>자고 일어나면 되어 있는 일들</h3>
+          <p>세탁물 수거와 새벽 배송, 아침 장보기, 차량 공기압 점검까지. 밤사이 맡길 수 있는 생활 업무를 직접 적어 요청하세요.</p>
+          <ul class="service-list">
+            <li>세탁물 수거 · 새벽 배송</li>
+            <li>아침 장보기 · 우유·빵 문 앞 배치</li>
+            <li>타이어 공기압 · 와이퍼 교체 · 직접 요청</li>
+          </ul>
+          <div class="service-foot">
+            <p class="price-from">기본 <strong>6,000원</strong>부터</p>
+            <button class="btn btn-outline btn-sm" data-select-service="errand">신청하기</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= PROCESS ================= -->
+  <section class="section section-tight" id="process">
+    <div class="section-head reveal">
+      <p class="eyebrow">HOW IT WORKS</p>
+      <h2>밤 10시에 맡기면, 새벽 6시 전에 끝납니다</h2>
+      <p class="section-sub">신청은 2분, 현장 방문은 조용히. 잠든 사이에 끝나고 아침에 리포트를 확인하세요.</p>
+    </div>
+    <ol class="process-list">
+      <li class="process-item reveal">
+        <span class="process-num">01</span>
+        <h3>밤 10시까지 신청</h3>
+        <p>서비스와 아파트 동·호수, 주차 위치나 문 앞 위치를 알려 주세요. 22:00 이후 접수분은 다음 날 밤에 진행됩니다.</p>
+      </li>
+      <li class="process-item reveal">
+        <span class="process-num">02</span>
+        <h3>자정부터 새벽 5시 30분 사이 방문</h3>
+        <p>공동현관·지하주차장 출입 안내에 적어 주신 방법으로 조용히 출입합니다. 초인종은 누르지 않습니다.</p>
+      </li>
+      <li class="process-item reveal">
+        <span class="process-num">03</span>
+        <h3>작업 전·후 사진 기록</h3>
+        <p>작업 시작 전 상태와 완료 후 상태를 사진으로 남깁니다. 현장에서 문제가 생기면 즉시 메시지로 알려 드립니다.</p>
+      </li>
+      <li class="process-item reveal">
+        <span class="process-num">04</span>
+        <h3>새벽 리포트 도착</h3>
+        <p>완료 시각, 작업 항목, 체크리스트, 사진이 담긴 리포트가 앱으로 도착합니다. 아침에 확인만 하시면 됩니다.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ================= BOOKING ================= -->
+  <section class="section booking-section" id="booking">
+    <div class="section-head reveal">
+      <p class="eyebrow">BOOKING</p>
+      <h2>밤사이 맡기기</h2>
+      <p class="section-sub">4단계, 2분이면 끝납니다. 신청 후 새벽 리포트까지 이 화면에서 확인하실 수 있습니다.</p>
+    </div>
+
+    <div class="booking-shell reveal" id="bookingShell">
+      <form class="wizard" id="wizard" novalidate>
+        <ol class="wizard-steps" id="wizardSteps">
+          <li class="wizard-step is-active" data-step-indicator="1"><span>1</span><em>서비스</em></li>
+          <li class="wizard-step" data-step-indicator="2"><span>2</span><em>위치</em></li>
+          <li class="wizard-step" data-step-indicator="3"><span>3</span><em>시간</em></li>
+          <li class="wizard-step" data-step-indicator="4"><span>4</span><em>옵션·확인</em></li>
+        </ol>
+
+        <div class="wizard-body">
+          <!-- STEP 1 -->
+          <div class="wizard-panel is-active" data-step="1">
+            <h3 class="panel-title">어떤 일을 맡길까요?</h3>
+            <div class="choice-grid" id="serviceChoices">
+              <label class="choice-card">
+                <input type="radio" name="service" value="wash" checked />
+                <span class="choice-inner">
+                  <span class="choice-title">야간 방문 세차</span>
+                  <span class="choice-desc">지하주차장에서 외부·내부 세차와 코팅까지</span>
+                  <span class="choice-price">33,000원부터 · 새벽 완료</span>
+                </span>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="service" value="trash" />
+                <span class="choice-inner">
+                  <span class="choice-title">문 앞 쓰레기 수거</span>
+                  <span class="choice-desc">일반·음식물·재활용을 문 앞에서 수거</span>
+                  <span class="choice-price">9,900원부터 · 6시 전 완료</span>
+                </span>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="service" value="errand" />
+                <span class="choice-inner">
+                  <span class="choice-title">밤사이 생활 대행</span>
+                  <span class="choice-desc">세탁·장보기·차량 점검 등 생활 업무</span>
+                  <span class="choice-price">6,000원부터 · 직접 요청</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="wizard-panel" data-step="2">
+            <h3 class="panel-title">어디로 갈까요?</h3>
+            <p class="panel-hint" id="profileHint" hidden>저장된 아파트 정보를 불러왔습니다. 필요하면 수정하세요.</p>
+            <div class="field-grid">
+              <div class="field">
+                <label for="district">자치구 <span class="req">필수</span></label>
+                <select id="district" name="district">
+                  <option value="">자치구 선택</option>
+                </select>
+                <p class="field-error" data-error-for="district"></p>
+              </div>
+              <div class="field">
+                <label for="complex">아파트 단지 <span class="req">필수</span></label>
+                <input type="text" id="complex" name="complex" placeholder="단지명 검색 또는 직접 입력" autocomplete="off" />
+                <div class="suggest" id="complexSuggest" hidden></div>
+                <p class="field-error" data-error-for="complex"></p>
+              </div>
+              <div class="field field-half">
+                <label for="dong">동</label>
+                <input type="text" id="dong" name="dong" placeholder="예: 108동" autocomplete="off" />
+              </div>
+              <div class="field field-half">
+                <label for="ho">호수</label>
+                <input type="text" id="ho" name="ho" placeholder="예: 1203호" autocomplete="off" />
+              </div>
+              <div class="field" id="parkField">
+                <label for="parkSpot">주차 위치</label>
+                <input type="text" id="parkSpot" name="parkSpot" placeholder="예: 지하 2층 B2-17 기둥 앞" autocomplete="off" />
+              </div>
+              <div class="field" id="doorField" hidden>
+                <label for="doorSpot">문 앞 위치</label>
+                <input type="text" id="doorSpot" name="doorSpot" placeholder="예: 현관 앞 우측, 택배함 옆" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="accessNote">공동현관·주차장 출입 안내</label>
+                <textarea id="accessNote" name="accessNote" rows="2" placeholder="예: 공동현관 비밀번호 1234# · 지하주차장은 2번 게이트로 진입, 경비실에 방문 차량 등록 필요"></textarea>
+              </div>
+              <div class="field">
+                <label for="phone">연락처 <span class="req">필수</span></label>
+                <input type="tel" id="phone" name="phone" placeholder="010-0000-0000" autocomplete="tel" inputmode="tel" />
+                <p class="field-error" data-error-for="phone"></p>
+              </div>
+            </div>
+            <label class="check-line"><input type="checkbox" id="saveProfile" checked /> 이 아파트 정보를 프로필에 저장해 다음 신청 때 자동 채우기</label>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="wizard-panel" data-step="3">
+            <h3 class="panel-title">언제 완료되면 좋을까요?</h3>
+            <div class="field">
+              <label>작업 날짜</label>
+              <div class="chip-row" id="dateChips">
+                <button type="button" class="chip is-active" data-date-offset="0">오늘 밤</button>
+                <button type="button" class="chip" data-date-offset="1">내일 밤</button>
+                <button type="button" class="chip" data-date-offset="2">모레 밤</button>
+              </div>
+              <input type="date" id="workDate" name="workDate" class="date-input" />
+              <p class="field-hint" id="dateHint">밤 10시 이후 접수분은 다음 날 밤에 진행됩니다.</p>
+            </div>
+            <div class="field">
+              <label>완료 희망 시간</label>
+              <div class="slot-grid" id="slotGrid"></div>
+              <p class="field-error" data-error-for="slot"></p>
+            </div>
+          </div>
+
+          <!-- STEP 4 -->
+          <div class="wizard-panel" data-step="4">
+            <h3 class="panel-title" id="optionsTitle">옵션을 골라 주세요</h3>
+            <div id="optionsPanel" class="options-panel"></div>
+            <div class="field">
+              <label for="memo">요청 메모</label>
+              <textarea id="memo" name="memo" rows="2" placeholder="예: 조수석 쪽 문에 작은 흠집이 있어요. 세차 전에 알려 주세요."></textarea>
+            </div>
+            <label class="check-line"><input type="checkbox" id="agreeTerms" /> 위 내용으로 신청하며, 실제 결제가 없는 체험 신청임을 확인했습니다.</label>
+            <p class="field-error" data-error-for="agree"></p>
+          </div>
+        </div>
+
+        <div class="wizard-foot">
+          <button type="button" class="btn btn-ghost btn-sm" id="wizardBack" hidden>이전</button>
+          <p class="wizard-progress" id="wizardProgress">1 / 4 단계</p>
+          <button type="button" class="btn btn-primary" id="wizardNext">다음</button>
+        </div>
+      </form>
+
+      <aside class="summary" aria-label="신청 요약">
+        <p class="summary-label">신청 요약</p>
+        <h3 class="summary-service" id="summaryService">야간 방문 세차</h3>
+        <p class="summary-place" id="summaryPlace">위치를 입력해 주세요</p>
+        <p class="summary-when" id="summaryWhen">시간을 선택해 주세요</p>
+        <div class="summary-lines" id="summaryLines"></div>
+        <div class="summary-total">
+          <span>예상 금액</span>
+          <strong id="summaryTotal">33,000원</strong>
+        </div>
+        <div class="summary-wallet"><span>얼리 던 페이 잔액</span><strong id="summaryWallet">0원</strong></div>
+        <p class="summary-note">신청 금액은 얼리 던 페이에서 자동 차감됩니다. 이 시안은 실제 결제가 없는 체험입니다.</p>
+        <div class="summary-trust">
+          <p>✓ 새벽 6시 전 완료</p>
+          <p>✓ 전/후 사진 리포트</p>
+          <p>✓ 초인종 없는 조용한 방문</p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 신청 완료 -->
+    <div class="booking-success" id="bookingSuccess" hidden>
+      <div class="success-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" stroke="currentColor" stroke-width="2"/><path d="M20 33l8 8 16-17" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <p class="eyebrow">REQUESTED</p>
+      <h3>신청이 접수되었습니다</h3>
+      <p class="success-no">주문번호 <strong id="successNo">ED-000000</strong></p>
+      <p class="success-desc" id="successDesc"></p>
+      <div class="success-actions">
+        <button class="btn btn-primary" data-open-dashboard>내 신청 내역 보기</button>
+        <button class="btn btn-ghost" id="newBookingBtn">새로 신청하기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SAMPLE REPORT ================= -->
+  <section class="section report-section" id="report">
+    <div class="section-head reveal">
+      <p class="eyebrow">DAWN REPORT</p>
+      <h2>새벽 5시 12분, 도착하는 리포트</h2>
+      <p class="section-sub">잠든 사이 끝난 일을 사진과 기록으로 확인하세요. 아래는 실제 리포트 형식의 예시입니다.</p>
+    </div>
+
+    <div class="report-grid">
+      <div class="report-photos reveal">
+        <figure class="photo-frame">
+          <img src="assets/report-before.jpg" alt="세차 전, 지하주차장 B2-17 기둥 앞 먼지가 앉은 차량" />
+          <figcaption><span class="tag tag-before">BEFORE</span><span>04:12 촬영</span></figcaption>
+        </figure>
+        <figure class="photo-frame">
+          <img src="assets/report-after.jpg" alt="세차 후, 윤기가 나는 동일 차량" />
+          <figcaption><span class="tag tag-after">AFTER</span><span>05:09 촬영</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="report-card reveal">
+        <div class="report-card-head">
+          <p class="report-card-title">야간 방문 세차 리포트</p>
+          <span class="status status-done">새벽 완료</span>
+        </div>
+        <dl class="report-meta">
+          <div><dt>주문번호</dt><dd>ED-20261211-0142</dd></div>
+          <div><dt>단지</dt><dd>서초구 · 반포자이 108동 1203호</dd></div>
+          <div><dt>완료 시각</dt><dd>2026.12.12 05:12</dd></div>
+          <div><dt>담당</dt><dd>새벽 3팀 · 김도현</dd></div>
+        </dl>
+        <ul class="report-checklist">
+          <li><span class="ck">✓</span>고압수 예비 세척 및 휠 클리닝</li>
+          <li><span class="ck">✓</span>외부 손세차 · 유리 클리닝</li>
+          <li><span class="ck">✓</span>실내 진공 · 대시보드 정리</li>
+          <li><span class="ck">✓</span>유리 발수 코팅</li>
+          <li><span class="ck">✓</span>주차 위치 원상 복구 · 출입문 잠금 확인</li>
+        </ul>
+        <div class="report-note">
+          <p>“조수석 문 흠집은 세차 전 사진에 함께 남겨 두었습니다. 이상 없이 완료했습니다.”</p>
+          <span>— 담당 작업자 메모</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRICING ================= -->
+  <section class="section" id="pricing">
+    <div class="section-head reveal">
+      <p class="eyebrow">PRICING</p>
+      <h2>밤사이, 이만큼입니다</h2>
+      <p class="section-sub">모든 금액은 부가세 포함 예시 요금입니다. 심야 할증은 없고, 옵션을 고른 만큼만 더해집니다.</p>
+    </div>
+    <div class="price-grid">
+      <article class="price-card reveal">
+        <h3>야간 방문 세차</h3>
+        <p class="price-big"><strong>33,000</strong>원부터</p>
+        <ul class="price-list">
+          <li><span>경차 외부 세차</span><em>33,000</em></li>
+          <li><span>세단 외부 세차</span><em>39,000</em></li>
+          <li><span>SUV 외부 세차</span><em>45,000</em></li>
+          <li><span>내부 청소</span><em>+20,000</em></li>
+          <li><span>실내 살균·탈취</span><em>+25,000</em></li>
+          <li><span>유리 발수 코팅</span><em>+29,000</em></li>
+          <li><span>휠·타이어 클리닝</span><em>+12,000</em></li>
+        </ul>
+      </article>
+      <article class="price-card featured reveal">
+        <span class="price-flag">가장 많이 맡기는 일</span>
+        <h3>문 앞 쓰레기 수거</h3>
+        <p class="price-big"><strong>9,900</strong>원부터</p>
+        <ul class="price-list">
+          <li><span>기본 수거 (봉투 2개까지)</span><em>9,900</em></li>
+          <li><span>추가 봉투 (개당)</span><em>+1,500</em></li>
+          <li><span>전용 수거백 제공</span><em>+3,000</em></li>
+          <li><span>음식물 전용 봉투</span><em>+1,000</em></li>
+          <li><span>재활용 세분류 배출</span><em>무료</em></li>
+        </ul>
+        <p class="price-note">단지 분리배출 규정에 맞춰 배출하고 사진을 남깁니다.</p>
+      </article>
+      <article class="price-card reveal">
+        <h3>밤사이 생활 대행</h3>
+        <p class="price-big"><strong>6,000</strong>원부터</p>
+        <ul class="price-list">
+          <li><span>우유·빵 문 앞 배치</span><em>6,000</em></li>
+          <li><span>아침 장보기 (물품비 별도)</span><em>9,000</em></li>
+          <li><span>세탁물 수거·새벽 배송</span><em>12,000</em></li>
+          <li><span>타이어 공기압 점검</span><em>19,000</em></li>
+          <li><span>와이퍼 교체 (부품비 별도)</span><em>25,000</em></li>
+          <li><span>직접 요청</span><em>협의</em></li>
+        </ul>
+      </article>
+    </div>
+    <p class="price-foot reveal">· 요금은 체험용 예시이며 실제 청구되지 않습니다. · 서울 25개 자치구 아파트 단지를 대상으로 합니다. · 오후 10시 이후 신청은 다음 날 밤에 진행됩니다.</p>
+  </section>
+
+  <!-- ================= LEVELS ================= -->
+  <section class="section section-tight" id="levels">
+    <div class="section-head reveal">
+      <p class="eyebrow">LEVELS</p>
+      <h2>맡길수록 올라가는 새벽 등급</h2>
+      <p class="section-sub">신청과 정확한 위치 안내, 완료 후 리뷰가 경험치(XP)와 신뢰도로 쌓입니다. 등급이 오를수록 새벽 배정이 빨라지고 충전 보너스가 커집니다.</p>
+    </div>
+    <div class="level-grid">
+      <article class="level-tier reveal">
+        <p class="tier-lv">Lv.1</p>
+        <h3>새벽 입주민</h3>
+        <p class="tier-xp">0 XP</p>
+        <ul><li>밤사이 기본 배정</li><li>충전 보너스 없음</li></ul>
+      </article>
+      <article class="level-tier reveal">
+        <p class="tier-lv">Lv.2</p>
+        <h3>단골 이웃</h3>
+        <p class="tier-xp">100 XP</p>
+        <ul><li>우선 새벽 배정</li><li>충전 보너스 +2%</li></ul>
+      </article>
+      <article class="level-tier is-featured reveal">
+        <span class="tier-flag">가장 많아지는 구간</span>
+        <p class="tier-lv">Lv.3</p>
+        <h3>얼리버드 VIP</h3>
+        <p class="tier-xp">250 XP</p>
+        <ul><li>새벽 5시 전 완료 우선</li><li>충전 보너스 +3%</li><li>전용 수거백 무료</li></ul>
+      </article>
+      <article class="level-tier reveal">
+        <p class="tier-lv">Lv.4</p>
+        <h3>새벽 앰버서더</h3>
+        <p class="tier-xp">500 XP</p>
+        <ul><li>전용 매니저 배정</li><li>충전 보너스 +5%</li><li>심야 요청 우선 수락</li></ul>
+      </article>
+    </div>
+    <div class="xp-rules">
+      <div><span class="xp-icon">+30</span><p><strong>서비스 신청 완료</strong><br />신청할 때마다 30 XP</p></div>
+      <div><span class="xp-icon">+10</span><p><strong>정확한 위치 안내</strong><br />주차 기둥·문 앞 위치 입력 시 10 XP · 신뢰도 +2</p></div>
+      <div><span class="xp-icon">+20</span><p><strong>완료 후 리뷰</strong><br />별점·한 줄 리뷰 시 20 XP · 신뢰도 +3</p></div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="section section-tight" id="faq">
+    <div class="section-head reveal">
+      <p class="eyebrow">FAQ</p>
+      <h2>맡기기 전에 궁금한 것들</h2>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item reveal">
+        <summary>신청은 언제까지 가능한가요?</summary>
+        <p>매일 밤 10시까지 접수합니다. 10시 이후 신청은 다음 날 밤에 진행되고, 리포트는 그다음 날 새벽에 도착합니다.</p>
+      </details>
+      <details class="faq-item reveal">
+        <summary>주차 위치를 모르면 어떻게 하나요?</summary>
+        <p>기둥 번호나 구역(예: 지하 2층 B구역)만 적어 주셔도 됩니다. 애매한 경우 작업자가 도착 후 메시지로 확인하고, 주차된 차량의 번호판으로 찾습니다.</p>
+      </details>
+      <details class="faq-item reveal">
+        <summary>공동현관 출입은 어떻게 하나요?</summary>
+        <p>신청 시 적어 주신 출입 안내를 따릅니다. 비밀번호를 적기 어려우시면 경비실 사전 등록이나 방문 차량 등록으로 안내해 주셔도 됩니다. 출입 정보는 작업이 끝나면 파기됩니다.</p>
+      </details>
+      <details class="faq-item reveal">
+        <summary>비 오는 날에도 세차를 하나요?</summary>
+        <p>지하주차장 작업이라 대부분 진행됩니다. 다만 침수 우려가 있는 호우 특보나 단지 통제가 있으면 작업을 미루고 새벽에 메시지로 알려 드립니다.</p>
+      </details>
+      <details class="faq-item reveal">
+        <summary>쓰레기 배출 규정이 단지마다 다른데요.</summary>
+        <p>단지별 분리배출 규정과 수거 요일을 신청 시 확인합니다. 음식물은 전용 봉투, 재활용은 플라스틱·비닐·종이·캔으로 나눠 배출하고, 배출 후 사진을 남깁니다.</p>
+      </details>
+      <details class="faq-item reveal">
+        <summary>결제는 어떻게 되나요? (체험 안내)</summary>
+        <p>이 사이트는 체험용 시안이라 실제 결제가 이루어지지 않습니다. 정식 서비스에서는 작업 완료 후 새벽 리포트와 함께 등록된 카드로 청구하는 방식이 예정되어 있습니다.</p>
+      </details>
+      <details class="faq-item reveal">
+        <summary>로그인은 실제 구글·카카오 계정으로 되나요?</summary>
+        <p>현재는 체험용 데모 로그인입니다. 버튼을 누르면 실제 동의 화면과 비슷한 데모 화면이 열리고, 입력한 이름·이메일은 이 브라우저(localStorage)에만 저장됩니다. 실제 OAuth Client ID를 연결하면 같은 버튼이 실서비스 인증으로 전환됩니다.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section class="cta-band reveal">
+    <div class="cta-inner">
+      <p class="eyebrow">TONIGHT</p>
+      <h2>오늘 밤, 집은 조용히 정리됩니다</h2>
+      <p>잠들기 전 2분이면 충분합니다. 나머지는 새벽이 처리합니다.</p>
+      <button class="btn btn-primary btn-lg" data-start-booking>밤사이 맡기기</button>
+    </div>
+  </section>
+
+  <!-- ================= DASHBOARD ================= -->
+  <section class="section view" id="view-dashboard" hidden>
+    <div class="dash-head">
+      <div>
+        <p class="eyebrow">MY NIGHT</p>
+        <h2>내 신청 내역</h2>
+        <p class="section-sub" id="dashGreeting">밤사이 맡긴 일과 새벽 리포트를 확인하세요.</p>
+      </div>
+      <div class="dash-head-actions">
+        <button class="btn btn-primary btn-sm" data-start-booking>새 신청</button>
+        <button class="btn btn-ghost btn-sm" data-back-home>홈으로</button>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-side">
+      <aside class="level-card" id="levelCard">
+        <div class="level-head">
+          <span class="level-badge" id="levelBadge">Lv.1</span>
+          <div class="level-title">
+            <p class="level-name" id="levelName">새벽 입주민</p>
+            <p class="level-next" id="levelNext">다음 등급까지 100 XP</p>
+          </div>
+        </div>
+        <div class="xp-bar" aria-hidden="true"><span id="xpFill" style="width:0%"></span></div>
+        <div class="level-foot">
+          <div><span>경험치</span><strong id="xpText">0 XP</strong></div>
+          <div><span>신뢰도</span><strong id="repText">36.5°</strong></div>
+        </div>
+        <p class="level-benefit" id="levelBenefit">밤사이 기본 배정</p>
+      </aside>
+
+      <aside class="profile-card">
+        <div class="profile-top">
+          <span class="avatar avatar-lg" id="profileAvatar">M</span>
+          <div>
+            <p class="profile-name" id="profileName">사용자</p>
+            <p class="profile-mail" id="profileMail">로그인이 필요합니다</p>
+          </div>
+        </div>
+        <div class="profile-body" id="profileBody">
+          <p class="profile-label">저장된 아파트</p>
+          <p class="profile-place" id="profilePlace">아직 저장된 아파트 정보가 없습니다.</p>
+        </div>
+        <form class="profile-edit" id="profileEdit" hidden>
+          <div class="field">
+            <label for="editDistrict">자치구</label>
+            <select id="editDistrict"></select>
+          </div>
+          <div class="field">
+            <label for="editComplex">단지</label>
+            <input type="text" id="editComplex" placeholder="단지명" />
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="editDong">동</label><input type="text" id="editDong" placeholder="108동" /></div>
+            <div class="field"><label for="editHo">호수</label><input type="text" id="editHo" placeholder="1203호" /></div>
+          </div>
+          <div class="field">
+            <label for="editPark">주차 위치</label>
+            <input type="text" id="editPark" placeholder="지하 2층 B2-17" />
+          </div>
+          <div class="profile-edit-actions">
+            <button type="submit" class="btn btn-primary btn-sm">저장</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="profileEditCancel">취소</button>
+          </div>
+        </form>
+        <div class="profile-actions">
+          <button class="btn btn-outline btn-sm" id="profileEditBtn">프로필 정보 수정</button>
+          <button class="btn btn-text btn-sm" id="logoutBtn">로그아웃</button>
+        </div>
+        <p class="profile-note">로그인 상태와 아파트 정보는 이 브라우저에만 저장됩니다.</p>
+      </aside>
+
+      <aside class="wallet-card" id="walletCard">
+        <div class="wallet-head">
+          <p class="wallet-label">얼리 던 페이</p>
+          <span class="demo-pill">체험</span>
+        </div>
+        <p class="wallet-balance"><strong id="walletBalance">0</strong>원</p>
+        <p class="wallet-sub">충전한 금액에서 이용 금액이 자동 차감됩니다.</p>
+        <div class="wallet-charges">
+          <button type="button" class="charge-chip" data-charge="30000">+3만</button>
+          <button type="button" class="charge-chip" data-charge="50000">+5만</button>
+          <button type="button" class="charge-chip" data-charge="100000">+10만</button>
+          <button type="button" class="charge-chip" data-charge="custom">직접</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm btn-block" id="walletHistoryBtn" aria-expanded="false">충전·차감 내역</button>
+        <div class="wallet-history" id="walletHistory" hidden></div>
+      </aside>
+      </div>
+
+      <div class="orders">
+        <div class="order-tabs" id="orderTabs">
+          <button class="tab is-active" data-filter="all">전체</button>
+          <button class="tab" data-filter="scheduled">완료 전</button>
+          <button class="tab" data-filter="progress">진행중</button>
+          <button class="tab" data-filter="done">새벽 완료</button>
+        </div>
+        <div class="order-list" id="orderList"></div>
+        <div class="order-empty" id="orderEmpty" hidden>
+          <p class="empty-moon" aria-hidden="true">☾</p>
+          <h3>아직 맡긴 일이 없습니다</h3>
+          <p>오늘 밤 세차, 문 앞 수거, 생활 대행 중 하나를 맡겨 보세요.</p>
+          <button class="btn btn-primary btn-sm" data-start-booking>첫 신청하기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PARTNER VIEW ================= -->
+  <section class="section view" id="view-partner" hidden>
+
+    <!-- 파트너 안내 (landing) -->
+    <div id="partnerLanding">
+      <div class="partner-hero">
+        <div class="partner-hero-copy">
+          <p class="eyebrow">PARTNER · 얼리 던 파트너</p>
+          <h2>잠든 동네의 새벽을,<br />함께 깨웁니다</h2>
+          <p class="section-sub">서울 아파트 단지의 밤사이 요청을 처리하는 파트너를 모십니다. 활동 지역과 시간대, 분야는 직접 고르고, 콜은 원할 때만 수락하세요.</p>
+          <div class="partner-hero-actions">
+            <button class="btn btn-primary" data-open-partner-apply>파트너 가입하기</button>
+            <button class="btn btn-ghost" data-open-partner-dash>콜 대시보드 둘러보기</button>
+          </div>
+          <div class="partner-stats">
+            <div><strong>312<small>명</small></strong><span>활동 파트너 (예시)</span></div>
+            <div><strong>47<small>초</small></strong><span>평균 콜 수락 시간</span></div>
+            <div><strong>182<small>만원</small></strong><span>월 평균 수익 (예시)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="partner-fields" class="partner-fields">
+        <div class="section-head">
+          <p class="eyebrow">FIELDS</p>
+          <h2>다섯 가지 밤일</h2>
+          <p class="section-sub">가진 장비와 익숙한 일에 맞춰 분야를 고르세요. 여러 분야를 함께 선택할 수 있습니다.</p>
+        </div>
+        <div class="field-cards">
+          <article class="field-card">
+            <div class="service-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M9 30h30M13 30l3.4-9.2A5 5 0 0 1 21.1 17h5.8a5 5 0 0 1 4.7 3.8L35 30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="7" y="30" width="34" height="7" rx="2.4" stroke="currentColor" stroke-width="2.2"/><circle cx="15" cy="37" r="2.6" fill="currentColor"/><circle cx="33" cy="37" r="2.6" fill="currentColor"/></svg></div>
+            <h3>세차 파트너</h3>
+            <p>야간 지하주차장 출장 세차. 외부·내부·살균·코팅 작업을 기둥 번호 기준으로 진행합니다.</p>
+            <p class="field-fee">건당 평균 <strong>42,000원</strong></p>
+          </article>
+          <article class="field-card">
+            <div class="service-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M14 17h20l-1.6 20a3 3 0 0 1-3 2.8H18.6a3 3 0 0 1-3-2.8L14 17Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 17h26M19 17v-3.4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2V17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+            <h3>분리수거 파트너</h3>
+            <p>문 앞 일반·음식물·재활용 분리배출. 단지 규정과 수거 요일에 맞춰 배출하고 사진을 남깁니다.</p>
+            <p class="field-fee">건당 평균 <strong>12,000원</strong></p>
+          </article>
+          <article class="field-card">
+            <div class="service-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="15" y="16" width="14" height="24" rx="3" stroke="currentColor" stroke-width="2.2"/><path d="M18 16v-4h8v4M32 24h5l3 5v6h-8" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 10v-2h4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <h3>청소 파트너</h3>
+            <p>현관·발코니·주방 등 심야·새벽 부분 청소. 짧은 시간에 끝나는 생활 청소 중심입니다.</p>
+            <p class="field-fee">건당 평균 <strong>38,000원</strong></p>
+          </article>
+          <article class="field-card">
+            <div class="service-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M10 26l14-8 14 8-14 8-14-8Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 32l14 8 14-8M10 26v6M38 26v6" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 18v-6m0 0h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <h3>딜리버리 파트너</h3>
+            <p>세탁물 수거·새벽 배송, 아침 장보기, 우유·빵 문 앞 배치. 문 앞에서 끝나는 짧은 동선입니다.</p>
+            <p class="field-fee">건당 평균 <strong>9,000원</strong></p>
+          </article>
+          <article class="field-card">
+            <div class="service-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M31 13a8 8 0 0 0-10.6 10.6L12 32v4h4l8.4-8.4A8 8 0 0 0 35 17l-4 4-4-4 4-4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></div>
+            <h3>생활대행 파트너</h3>
+            <p>타이어 공기압 점검, 와이퍼 교체 등 밤사이 맞춤 업무. 요청 내용을 보고 수락 여부를 정합니다.</p>
+            <p class="field-fee">건당 평균 <strong>15,000원</strong></p>
+          </article>
+        </div>
+      </div>
+
+      <div class="partner-process">
+        <div class="section-head">
+          <p class="eyebrow">HOW IT WORKS</p>
+          <h2>가입부터 정산까지</h2>
+        </div>
+        <ol class="process-list">
+          <li class="process-item"><span class="process-num">01</span><h3>가입 · 활동 설정</h3><p>구글·카카오 로그인 후 활동 가능한 자치구, 분야, 시간대와 보유 장비를 등록합니다.</p></li>
+          <li class="process-item"><span class="process-num">02</span><h3>콜 수락</h3><p>배정된 밤사이 요청을 확인하고 원하는 콜만 수락합니다. 수락하면 고객에게 진행 알림이 갑니다.</p></li>
+          <li class="process-item"><span class="process-num">03</span><h3>새벽 완료</h3><p>체크리스트와 사진을 남기고 완료 처리하면 고객 리포트가 발송되고 정산 지갑에 적립됩니다.</p></li>
+          <li class="process-item"><span class="process-num">04</span><h3>정산</h3><p>플랫폼 수수료 15%를 제외한 금액이 지급 가능 금액으로 쌓이고, 주 1회 지급 신청할 수 있습니다.</p></li>
+        </ol>
+      </div>
+
+      <div class="partner-cta">
+        <div>
+          <p class="eyebrow">JOIN US</p>
+          <h2>오늘 밤부터 시작할 수 있습니다</h2>
+          <p>가입은 3분. 콜은 원할 때만 수락하세요.</p>
+        </div>
+        <button class="btn btn-primary btn-lg" data-open-partner-apply>파트너 가입하기</button>
+      </div>
+    </div>
+
+    <!-- 파트너 가입 -->
+    <div id="partnerApply" hidden>
+      <div class="dash-head">
+        <div>
+          <p class="eyebrow">PARTNER SIGN UP</p>
+          <h2>파트너 가입</h2>
+          <p class="section-sub">활동할 지역과 분야를 알려 주세요. 체험용 파트너 등록이라 심사나 실제 계약은 이루어지지 않습니다.</p>
+        </div>
+        <div class="dash-head-actions">
+          <button class="btn btn-ghost btn-sm" id="partnerApplyBack">파트너 안내로</button>
+        </div>
+      </div>
+      <form class="apply-form" id="partnerForm" novalidate>
+        <div class="apply-section">
+          <p class="apply-title">기본 정보</p>
+          <div class="field-grid">
+            <div class="field field-half"><label for="pName">이름 <span class="req">필수</span></label><input type="text" id="pName" placeholder="예: 김도현" autocomplete="name" /></div>
+            <div class="field field-half"><label for="pPhone">연락처 <span class="req">필수</span></label><input type="tel" id="pPhone" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel" /></div>
+          </div>
+          <p class="field-error" data-error-for="pinfo"></p>
+        </div>
+
+        <div class="apply-section">
+          <p class="apply-title">활동 가능 자치구 <span class="req">복수 선택</span></p>
+          <div class="area-chips" id="pDistricts"></div>
+          <p class="field-error" data-error-for="pdistrict"></p>
+        </div>
+
+        <div class="apply-section">
+          <p class="apply-title">전문 분야 <span class="req">복수 선택</span></p>
+          <div class="opt-list field-options" id="pFields"></div>
+          <p class="field-error" data-error-for="pfield"></p>
+        </div>
+
+        <div class="apply-section">
+          <p class="apply-title">활동 시간대 · 보유 장비</p>
+          <div class="field-grid">
+            <div class="field field-half">
+              <label for="pHours">활동 가능 시간</label>
+              <select id="pHours">
+                <option value="22:00–06:00">22:00 – 06:00 (전체)</option>
+                <option value="22:00–02:00">22:00 – 02:00 (초반)</option>
+                <option value="00:00–04:00">00:00 – 04:00 (심야)</option>
+                <option value="04:00–08:00">04:00 – 08:00 (새벽)</option>
+                <option value="주말만">주말만</option>
+              </select>
+            </div>
+            <div class="field field-half">
+              <label for="pGear">보유 장비·차량</label>
+              <div class="gear-list" id="pGear">
+                <label class="opt"><input type="checkbox" value="승용차" />승용차</label>
+                <label class="opt"><input type="checkbox" value="세차 장비" />세차 장비</label>
+                <label class="opt"><input type="checkbox" value="청소 장비" />청소 장비</label>
+                <label class="opt"><input type="checkbox" value="보온·보냉 박스" />보온·보냉</label>
+              </div>
+            </div>
+            <div class="field"><label for="pIntro">자기소개</label><textarea id="pIntro" rows="2" placeholder="예: 지하주차장 세차 3년, 반포·잠원 일대 활동 가능"></textarea></div>
+          </div>
+        </div>
+
+        <label class="check-line"><input type="checkbox" id="pAgree" /> 체험용 파트너 등록이며 실제 심사·계약·정산이 이루어지지 않음을 확인했습니다.</label>
+        <p class="field-error" data-error-for="pagree"></p>
+        <div class="apply-actions">
+          <button type="submit" class="btn btn-primary">파트너로 등록하기</button>
+          <button type="button" class="btn btn-ghost" data-mode="customer">입주민 모드로 돌아가기</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 파트너 콜 대시보드 -->
+    <div id="partnerDash" hidden>
+      <div class="dash-head">
+        <div>
+          <p class="eyebrow">PARTNER DASHBOARD</p>
+          <h2>콜 대시보드</h2>
+          <p class="section-sub" id="partnerGreeting">밤사이 배정된 요청을 확인하세요.</p>
+        </div>
+        <div class="dash-head-actions">
+          <button class="btn btn-ghost btn-sm" data-mode="customer">입주민 모드로</button>
+          <button class="btn btn-outline btn-sm" id="partnerEditBtn">프로필 수정</button>
+        </div>
+      </div>
+
+      <div class="partner-tags" id="partnerTags"></div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><span>배정 대기</span><strong id="statWaiting">0</strong><em>건</em></div>
+        <div class="stat-card"><span>진행 중</span><strong id="statProgress">0</strong><em>건</em></div>
+        <div class="stat-card"><span>오늘 완료</span><strong id="statDone">0</strong><em>건</em></div>
+        <div class="stat-card"><span>이번 달 정산 예정</span><strong id="statMonth">0</strong><em>원</em></div>
+      </div>
+
+      <div class="partner-rep" id="partnerRep"></div>
+
+      <div class="partner-grid">
+        <div class="calls">
+          <div class="calls-head">
+            <h3>배정 콜</h3>
+            <div class="order-tabs" id="callTabs">
+              <button class="tab is-active" data-call-filter="all">전체</button>
+              <button class="tab" data-call-filter="scheduled">대기</button>
+              <button class="tab" data-call-filter="progress">진행 중</button>
+              <button class="tab" data-call-filter="done">완료</button>
+            </div>
+          </div>
+          <div class="call-list" id="callList"></div>
+          <div class="order-empty" id="callEmpty" hidden>
+            <p class="empty-moon" aria-hidden="true">☾</p>
+            <h3>지금은 대기 중인 콜이 없습니다</h3>
+            <p>입주민 모드에서 새로 신청하면 이 목록에 즉시 표시됩니다.</p>
+            <button class="btn btn-primary btn-sm" data-mode="customer">입주민 모드에서 신청해 보기</button>
+          </div>
+        </div>
+
+        <aside class="settle-card">
+          <div class="wallet-head">
+            <p class="wallet-label">정산 지갑</p>
+            <span class="demo-pill">체험</span>
+          </div>
+          <p class="wallet-sub">지급 가능 금액 · 수수료 15% 제외</p>
+          <p class="wallet-balance"><strong id="settleAvailable">0</strong>원</p>
+          <dl class="settle-meta">
+            <div><dt>누적 수익</dt><dd id="settleEarned">0원</dd></div>
+            <div><dt>플랫폼 수수료 (15%)</dt><dd id="settleFee">0원</dd></div>
+            <div><dt>지급 완료</dt><dd id="settlePaid">0원</dd></div>
+          </dl>
+          <div class="field"><label for="pBank">정산 계좌 은행</label><select id="pBank"><option value="">은행 선택</option><option>KB국민은행</option><option>신한은행</option><option>우리은행</option><option>하나은행</option><option>NH농협</option><option>카카오뱅크</option><option>토스뱅크</option></select></div>
+          <div class="field"><label for="pAccount">계좌번호</label><input type="text" id="pAccount" placeholder="숫자만 입력" inputmode="numeric" /></div>
+          <button type="button" class="btn btn-primary btn-block btn-sm" id="payoutBtn">지급 신청</button>
+          <p class="wallet-note">체험용 정산입니다. 실제 송금은 이루어지지 않습니다.</p>
+          <div class="payout-list" id="payoutList"></div>
+          <div class="settle-history-wrap"><p class="wallet-label">정산 내역</p><div class="settle-history" id="settleHistory"></div></div>
+        </aside>
+      </div>
+      <p class="price-foot">· 콜 목록과 금액은 체험용입니다. · 실제 정산·세금 처리·보험 가입은 정식 서비스에서 안내됩니다.</p>
+    </div>
+  </section>
+
+  <!-- ================= APP DOWNLOAD / PWA ================= -->
+  <section class="section app-section" id="app">
+    <div class="app-inner reveal">
+      <div class="app-copy">
+        <p class="eyebrow">EARLY DAWN APP</p>
+        <h2>주머니 속 얼리 던</h2>
+        <p class="section-sub">홈 화면에 추가하면 앱처럼 열립니다. 밤사이 신청하고, 아침에 새벽 리포트를 확인하세요.</p>
+        <ol class="app-steps">
+          <li><span>01</span>아래 버튼으로 홈 화면에 추가하거나 QR을 찍으세요.</li>
+          <li><span>02</span>아이폰은 Safari 공유 → <strong>홈 화면에 추가</strong>, 안드로이드는 Chrome 메뉴 → <strong>앱 설치</strong>.</li>
+          <li><span>03</span>로그인 후 아파트 정보를 저장하면 다음 신청이 1분이 됩니다.</li>
+        </ol>
+        <div class="app-actions">
+          <button class="btn btn-primary" id="installBtn" hidden>홈 화면에 추가</button>
+          <button class="btn btn-ghost" data-open-login>앱에서 로그인</button>
+        </div>
+        <p class="app-note">QR은 앱 설치가 아닌 웹앱 바로가기입니다. 이 시안은 PWA 매니페스트로 설치형 웹앱을 지원합니다.</p>
+      </div>
+      <div class="app-qr">
+        <div class="qr-frame">
+          <img src="assets/qr-app.png" alt="얼리 던 웹앱 QR 코드" width="180" height="180" />
+          <p class="qr-caption">카메라로 찍으면<br />얼리 던 웹앱이 열립니다</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M22.4 24.6a11 11 0 1 1-8.4-17.4 9 9 0 0 0 8.4 17.4Z" fill="#E9C87F"/></svg>
+      </span>
+      <div>
+        <p class="footer-ko">얼리 던</p>
+        <p class="footer-en">EARLY DAWN · 서울시 아파트 밤사이 생활 대행</p>
+      </div>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <p class="footer-col-title">서비스</p>
+        <a href="#services">야간 방문 세차</a>
+        <a href="#services">문 앞 쓰레기 수거</a>
+        <a href="#services">밤사이 생활 대행</a>
+        <a href="#pricing">요금 안내</a>
+      </div>
+      <div>
+        <p class="footer-col-title">이용</p>
+        <a href="#process">이용 방법</a>
+        <a href="#report">새벽 리포트</a>
+        <a href="#faq">자주 묻는 질문</a>
+        <a href="#booking">신청하기</a>
+      </div>
+      <div>
+        <p class="footer-col-title">운영</p>
+        <p>매일 22:00 – 06:00 접수</p>
+        <p>서울 25개 자치구</p>
+        <p>hello@earlydawn.kr (예시)</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 얼리 던(EARLY DAWN). 본 사이트는 서비스 시안으로, 실제 예약·결제가 이루어지지 않습니다. 소셜 로그인은 체험용 데모 화면입니다.</p>
+    <p>사업자 정보 예시 · 서울특별시 강남구 테헤란로 000 · 대표 최명재</p>
+  </div>
+</footer>
+
+<!-- ================= LOGIN MODAL ================= -->
+<div class="modal-backdrop" id="loginModal" hidden>
+  <div class="modal modal-login" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <button class="modal-close" data-close-login aria-label="닫기">&times;</button>
+
+    <!-- choose -->
+    <div class="login-step" data-login-step="choose">
+      <p class="eyebrow">SIGN IN</p>
+      <h2 id="loginTitle">얼리 던 시작하기</h2>
+      <p class="modal-sub">밤사이 맡긴 일과 새벽 리포트를 한곳에서 확인하세요.</p>
+      <div class="social-buttons">
+        <button class="social-btn social-google" data-social="google">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.6-.2-2.3H12v4.3h6.5c-.1 1.1-.8 2.7-2.3 3.8l-.1.1 3.4 2.6.2.1c2.2-2 3.8-5 3.8-8.6Z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.9-5l-.1.1-3.5 2.7-.1.1C3.4 21.3 7.4 24 12 24Z"/><path fill="#FBBC05" d="M5.1 14.4c-.3-.8-.4-1.6-.4-2.4 0-.9.2-1.7.4-2.4V9.5L1.5 6.8l-.1.1C.5 8.4 0 10.1 0 12s.5 3.6 1.4 5.1l3.7-2.7Z"/><path fill="#EA4335" d="M12 4.8c2.3 0 3.8 1 4.7 1.8l3.3-3.2C17.9 1.3 15.2 0 12 0 7.4 0 3.4 2.7 1.4 6.9l3.7 2.7c1-2.9 3.7-4.8 6.9-4.8Z"/></svg>
+          <span>구글로 계속하기</span>
+        </button>
+        <button class="social-btn social-kakao" data-social="kakao">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#3C1E1E" d="M12 3.2c-5 0-9 3.2-9 7.1 0 2.5 1.6 4.7 4.1 5.9-.2.7-.7 2.6-.8 3-.1.5.2.6.5.4.3-.2 2.4-1.6 3.2-2.2.6.1 1.3.1 2 .1 5 0 9-3.2 9-7.1s-4-7.2-9-7.2Z"/></svg>
+          <span>카카오로 계속하기</span>
+        </button>
+      </div>
+      <div class="login-divider"><span>또는</span></div>
+      <button class="btn btn-outline btn-block" data-login-direct>이메일·닉네임으로 체험 계정 만들기</button>
+      <div class="demo-note">
+        <strong>체험용 데모 로그인</strong>
+        <p>실제 구글·카카오 인증이 아닙니다. 버튼을 누르면 동의 화면을 재현한 데모 흐름이 열리고, 입력한 정보는 이 브라우저에만 저장됩니다. 실제 OAuth Client ID를 연결하면 같은 버튼이 실서비스 로그인으로 전환됩니다.</p>
+      </div>
+    </div>
+
+    <!-- consent -->
+    <div class="login-step" data-login-step="consent" hidden>
+      <div class="consent-head">
+        <span class="consent-brand" id="consentBrand">Google</span>
+        <span class="demo-pill">데모 화면</span>
+      </div>
+      <h2 id="consentTitle">얼리 던에서 계정에 액세스하려고 합니다</h2>
+      <p class="modal-sub">계속하려면 계정을 선택하세요. 아래 계정은 체험용 예시입니다.</p>
+      <div class="account-list" id="accountList"></div>
+      <button class="account-other" data-login-direct>다른 계정 사용</button>
+      <label class="consent-check"><input type="checkbox" id="consentAgree" checked /> 이름, 이메일 주소 및 프로필 사진(선택) 제공에 동의합니다.</label>
+      <div class="consent-actions">
+        <button class="btn btn-ghost btn-sm" data-back-login>취소</button>
+        <button class="btn btn-primary btn-sm" id="consentContinue">계속</button>
+      </div>
+      <p class="consent-foot">얼리 던(EARLY DAWN)이 다음 정보에 액세스할 수 있습니다: 이름, 이메일 주소, 기본 프로필.</p>
+    </div>
+
+    <!-- direct -->
+    <div class="login-step" data-login-step="direct" hidden>
+      <p class="eyebrow">DEMO ACCOUNT</p>
+      <h2>체험 계정 만들기</h2>
+      <p class="modal-sub">이름과 이메일만 있으면 됩니다. 실제 계정은 만들어지지 않습니다.</p>
+      <div class="field">
+        <label for="signupName">이름 또는 닉네임</label>
+        <input type="text" id="signupName" placeholder="예: 최명재" autocomplete="name" />
+      </div>
+      <div class="field">
+        <label for="signupMail">이메일</label>
+        <input type="email" id="signupMail" placeholder="name@example.com" autocomplete="email" inputmode="email" />
+      </div>
+      <p class="field-error" data-error-for="signup"></p>
+      <div class="consent-actions">
+        <button class="btn btn-ghost btn-sm" data-back-login>뒤로</button>
+        <button class="btn btn-primary btn-sm" id="directContinue">로그인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ORDER / REPORT MODAL ================= -->
+<div class="modal-backdrop" id="orderModal" hidden>
+  <div class="modal modal-order" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+    <button class="modal-close" data-close-order aria-label="닫기">&times;</button>
+    <div id="orderModalBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="chargeModal" hidden>
+  <div class="modal modal-charge" role="dialog" aria-modal="true" aria-labelledby="chargeTitle">
+    <button class="modal-close" data-close-charge aria-label="닫기">&times;</button>
+    <p class="eyebrow">EARLY DAWN PAY</p>
+    <h2 id="chargeTitle">얼리 던 페이 충전</h2>
+    <p class="modal-sub">체험용 충전입니다. 실제 결제·송금은 이루어지지 않습니다.</p>
+    <p class="charge-need" id="chargeNeed" hidden></p>
+    <div class="charge-presets" id="chargePresets">
+      <button type="button" data-amount="30000">3만원</button>
+      <button type="button" data-amount="50000">5만원</button>
+      <button type="button" data-amount="100000">10만원</button>
+      <button type="button" data-amount="custom">직접 입력</button>
+    </div>
+    <div class="field"><label for="chargeAmount">충전 금액 (원)</label><input type="number" id="chargeAmount" min="1000" step="1000" placeholder="예: 45000" inputmode="numeric" /></div>
+    <p class="charge-bonus" id="chargeBonus"></p>
+    <div class="consent-actions">
+      <button type="button" class="btn btn-ghost btn-sm" data-close-charge>취소</button>
+      <button type="button" class="btn btn-primary btn-sm" id="chargeSubmit">충전하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="reviewModal" hidden>
+  <div class="modal modal-review" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+    <button class="modal-close" data-close-review aria-label="닫기">&times;</button>
+    <p class="eyebrow">REVIEW</p>
+    <h2 id="reviewTitle">새벽은 어땠나요?</h2>
+    <p class="modal-sub" id="reviewSub">완료된 작업을 평가해 주세요. 리뷰는 파트너 평판에 반영됩니다.</p>
+    <div class="stars" id="reviewStars" role="radiogroup" aria-label="별점">
+      <button type="button" data-star="1" aria-label="1점">★</button>
+      <button type="button" data-star="2" aria-label="2점">★</button>
+      <button type="button" data-star="3" aria-label="3점">★</button>
+      <button type="button" data-star="4" aria-label="4점">★</button>
+      <button type="button" data-star="5" aria-label="5점">★</button>
+    </div>
+    <div class="review-tags" id="reviewTags">
+      <button type="button" data-tag="정시 완료">정시 완료</button>
+      <button type="button" data-tag="꼼꼼해요">꼼꼼해요</button>
+      <button type="button" data-tag="조용했어요">조용했어요</button>
+      <button type="button" data-tag="친절해요">친절해요</button>
+    </div>
+    <div class="field"><label for="reviewText">한 줄 리뷰 (선택)</label><textarea id="reviewText" rows="2" placeholder="예: 새벽에 조용히 끝나 있어서 좋았어요."></textarea></div>
+    <div class="consent-actions">
+      <button type="button" class="btn btn-ghost btn-sm" data-close-review>나중에</button>
+      <button type="button" class="btn btn-primary btn-sm" id="reviewSubmit">리뷰 남기기 (+20 XP)</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

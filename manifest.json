@@ -1,0 +1,18 @@
+{
+  "name": "얼리 던 — 서울 아파트 밤사이 생활 대행",
+  "short_name": "얼리 던",
+  "description": "서울이 잠든 사이, 집은 이른 새벽에 정리됩니다. 야간 세차·문 앞 수거·밤사이 생활 대행.",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070B16",
+  "theme_color": "#070B16",
+  "categories": ["lifestyle", "utilities"],
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

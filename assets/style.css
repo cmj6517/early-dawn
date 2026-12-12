@@ -1657,7 +1657,7 @@ body.mode-partner .nav-customer { display: none; }
 .preview-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.35rem; }
 .preview-tags span { font-size: 0.68rem; color: var(--mint); background: var(--mint-soft); border-radius: 999px; padding: 0.1rem 0.5rem; }
 
-.prep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+.prep-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .prep-card {
   padding: 1.3rem 1.25rem;
   border-radius: 16px;
@@ -1996,11 +1996,12 @@ body.mode-partner .nav-customer { display: none; }
   .wash-proof-grid { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
   .wash-proof-slot { padding: 0.55rem; }
   .wash-modal-foot .btn { flex: 1 1 100%; }
-  .prep-grid { grid-template-columns: 1fr; }
+  .prep-grid { grid-template-columns: 1fr 1fr; }
   .plevel-fee { align-items: flex-start; }
 }
 
 @media (max-width: 420px) {
+  .prep-grid { grid-template-columns: 1fr; }
   .brand-en { display: none; }
   .user-chip-name { display: none; }
   .hero-meta li { font-size: 0.75rem; }

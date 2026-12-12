@@ -1605,7 +1605,7 @@
       cards.push(card(me.name + ' 파트너', fieldLabels, (me.districts || []).slice(0, 3).join(' · ') || '지역 미설정', me.xp, s.avg, s.done, s.temp,
         s.reviews.map((o) => ({ rating: o.review.rating, at: formatDateTimeKR(o.review.at), text: o.review.text })), true));
     }
-    FEATURED_PARTNERS.forEach((pt) => {
+    FEATURED_PARTNERS.filter((pt) => !me || pt.name !== me.name).forEach((pt) => {
       cards.push(card(pt.name + ' 파트너', pt.fields, pt.district, pt.xp, pt.rating, pt.count, pt.temp, pt.reviews, false));
     });
     grid.innerHTML = cards.join('');

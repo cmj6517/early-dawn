@@ -66,7 +66,7 @@
 .t-empty { color: var(--muted-2); font-size: 0.86rem; }
 
 /* accounts */
-.t-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.t-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .t-account { position: relative; display: flex; flex-direction: column; gap: 0.7rem; transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s; }
 .t-account:hover { transform: translateY(-2px); border-color: var(--line-strong); }
 .t-account.is-active { border-color: rgba(233, 200, 127, 0.55); box-shadow: 0 22px 50px -26px rgba(233, 200, 127, 0.55); }
@@ -81,7 +81,7 @@
 .t-account p { color: var(--muted); font-size: 0.86rem; line-height: 1.62; }
 .t-account-meta { display: flex; flex-wrap: wrap; gap: 6px; }
 .t-account-meta span { font-size: 0.74rem; color: #C9D2E8; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); border-radius: 8px; padding: 0.22rem 0.5rem; }
-.t-account .btn { margin-top: auto; }
+.t-account .btn { margin-top: 0.1rem; }
 .t-applied {
   border-top: 1px dashed rgba(255, 255, 255, 0.14);
   padding-top: 0.8rem; margin-top: 0.1rem;

@@ -27,10 +27,27 @@
 
   const TRASH_TYPES = ['일반 쓰레기', '음식물', '재활용 · 플라스틱·비닐', '재활용 · 종이', '재활용 · 캔·유리'];
 
+  /* 문 앞 쓰레기 수거 요금: 방문 기본요금 + 무게 요금
+     오늘의수거·커버링(방문 2,500원 + kg당 1,400원)보다 약 10% 저렴한 요금입니다. */
+  const TRASH_BASE = 2200;      // 방문 기본요금 (원)
+  const TRASH_PER_KG = 1260;    // 1kg당 수거 요금 (원)
+  const TRASH_KG_MIN = 1;
+  const TRASH_KG_MAX = 30;
+  const TRASH_KG_DEFAULT = 5;
+
+  function trashKg(value) {
+    const n = Math.round(Number(value) || 0);
+    return Math.max(TRASH_KG_MIN, Math.min(TRASH_KG_MAX, n || TRASH_KG_DEFAULT));
+  }
+
   const ERRANDS = [
     { key: 'laundry', label: '세탁물 수거·새벽 배송', price: 12000 },
     { key: 'grocery', label: '아침 장보기 (물품비 별도)', price: 9000 },
     { key: 'breakfast', label: '우유·빵 문 앞 배치', price: 6000 },
+    { key: 'reading', label: '독서 서비스 (새벽 도서 대여·반납)', price: 8900 },
+    { key: 'flowers', label: '꽃 구독 (새벽 생화 배송)', price: 14900 },
+    { key: 'juice', label: '녹즙 배달 (아침 건강 녹즙)', price: 5500 },
+    { key: 'salad', label: '야채 샐러드 배달 (신선 모닝 샐러드)', price: 9900 },
     { key: 'tire', label: '타이어 공기압 점검', price: 19000 },
     { key: 'wiper', label: '와이퍼 교체 (부품비 별도)', price: 25000 }
   ];
@@ -57,7 +74,56 @@
     { lv: 4, name: '새벽 앰버서더', min: 500, bonus: 0.05, benefit: '전용 매니저 · 충전 보너스 +5% · 심야 요청 우선' }
   ];
 
-  const FEE_RATE = 0.15;
+  /* 파트너 등급 — 새벽 작업 완료·좋은 리뷰로 쌓인 XP에 따라 수수료가 내려갑니다. */
+  const PARTNER_LEVELS = [
+    { lv: 1, name: '새벽 루키', min: 0, fee: 0.15, benefit: '기본 수수료 15%' },
+    { lv: 2, name: '신뢰 파트너', min: 120, fee: 0.13, benefit: '수수료 13% · 우선 콜 노출' },
+    { lv: 3, name: '마스터 크루', min: 300, fee: 0.11, benefit: '수수료 11% · 우수 파트너 배지' },
+    { lv: 4, name: '새벽 레전드', min: 600, fee: 0.09, benefit: '수수료 9% · 최우선 배정·전용 보너스' }
+  ];
+  const PARTNER_XP_COMPLETE = 40;
+
+  /* 입주민이 보는 활동 파트너 평판 — 실제 파트너 데이터가 쌓이기 전까지 보여 주는 예시입니다. */
+  const FEATURED_PARTNERS = [
+    {
+      name: '김도현', fields: '세차 · 분리수거', district: '송파 · 강남', xp: 640, rating: 4.9, count: 214, temp: 72.6,
+      reviews: [
+        { rating: 5, text: '새벽 4시에 다 끝나 있었어요. 차가 새 차 같습니다.', at: '12월 9일' },
+        { rating: 5, text: '분리수거까지 단지 규정에 맞춰 깔끔하게 해 주셨습니다.', at: '12월 6일' }
+      ]
+    },
+    {
+      name: '이수민', fields: '딜리버리 · 생활대행', district: '서초 · 용산', xp: 335, rating: 4.8, count: 156, temp: 66.2,
+      reviews: [
+        { rating: 5, text: '꽃다발이 문 앞에 예쁘게 놓여 있었어요. 출근길이 좋았습니다.', at: '12월 10일' },
+        { rating: 4, text: '샐러드 배달이 조금 일렀지만 신선했습니다.', at: '12월 8일' }
+      ]
+    },
+    {
+      name: '박정우', fields: '분리수거', district: '마포 · 서대문', xp: 180, rating: 4.7, count: 98, temp: 61.4,
+      reviews: [
+        { rating: 5, text: '무게도 정확히 재 주시고 사진으로 확인해 주셨어요.', at: '12월 7일' },
+        { rating: 4, text: '음식물 봉투까지 챙겨 주셔서 편했습니다.', at: '12월 4일' }
+      ]
+    },
+    {
+      name: '최하늘', fields: '세차 · 청소', district: '영등포 · 구로', xp: 95, rating: 4.6, count: 41, temp: 56.8,
+      reviews: [
+        { rating: 5, text: '처음 맡겼는데 친절했고 흠집도 미리 알려 주셨어요.', at: '12월 5일' }
+      ]
+    }
+  ];
+
+  function partnerLevelOf(xp) {
+    const x = Math.max(0, Number(xp) || 0);
+    let cur = PARTNER_LEVELS[0];
+    PARTNER_LEVELS.forEach((l) => { if (x >= l.min) cur = l; });
+    const next = PARTNER_LEVELS.filter((l) => l.min > cur.min)[0] || null;
+    return { lv: cur.lv, name: cur.name, fee: cur.fee, benefit: cur.benefit, xp: x, min: cur.min, next: next };
+  }
+
+  function partnerFee(p) { return partnerLevelOf(p && p.xp).fee; }
+  function feePct(rate) { return Math.round(rate * 100) + '%'; }
 
   const KEY = {
     session: 'earlydawn.session.v1',
@@ -67,7 +133,8 @@
     notice: 'earlydawn.notice.v1',
     wallet: 'earlydawn.wallet.v1',
     loyalty: 'earlydawn.loyalty.v1',
-    partner: 'earlydawn.partner.v1'
+    partner: 'earlydawn.partner.v1',
+    partnerSession: 'earlydawn.partnerSession.v1'
   };
 
   /* ---------------------------------------------------------
@@ -94,13 +161,14 @@
     callFilter: 'all',
     opts: {
       wash: { vehicle: '세단', plate: '', interior: false, sanitize: false, coating: false, wheel: false },
-      trash: { types: ['일반 쓰레기'], extraBags: 0, sack: false, foodBag: false },
+      trash: { types: ['일반 쓰레기'], weight: TRASH_KG_DEFAULT, sack: false, foodBag: false },
       errand: { items: [], custom: '' }
     }
   };
 
   let pendingAction = null;
   let pendingChargeAction = null;
+  let chargeMethod = '카드·계좌이체';
   let deferredInstall = null;
   let currentReviewOrder = null;
   let reviewStars = 5;
@@ -134,10 +202,10 @@
   const wallet = {
     get: () => store.get(KEY.wallet, { balance: 0, history: [] }),
     set: (v) => store.set(KEY.wallet, v),
-    charge(amount, bonus) {
+    charge(amount, bonus, method) {
       const w = wallet.get();
       w.balance += amount + bonus;
-      w.history.unshift({ type: 'charge', amount: amount, bonus: bonus || 0, at: new Date().toISOString() });
+      w.history.unshift({ type: 'charge', amount: amount, bonus: bonus || 0, method: method || '카드·계좌이체', at: new Date().toISOString() });
       wallet.set(w);
       return w.balance;
     },
@@ -154,6 +222,21 @@
     set: (v) => store.set(KEY.loyalty, v)
   };
   const partnerStore = { get: () => store.get(KEY.partner, null), set: (v) => store.set(KEY.partner, v) };
+  const partnerSession = { get: () => store.get(KEY.partnerSession, null), set: (v) => store.set(KEY.partnerSession, v), clear: () => store.del(KEY.partnerSession) };
+  const PARTNER_DEMO_PASS = 'dawn1234';
+
+  /* 체험용 비밀번호 보관 — 평문 대신 간단한 해시로 저장합니다. */
+  function hashPass(value) {
+    const str = String(value || '');
+    let h = 5381;
+    for (let i = 0; i < str.length; i++) h = (((h * 33) ^ str.charCodeAt(i)) >>> 0);
+    return 'h' + h.toString(36);
+  }
+  function partnerLogout() {
+    partnerSession.clear();
+    toast('파트너 로그아웃되었습니다.');
+    showPartnerSub('login');
+  }
 
   /* ---------------------------------------------------------
      Helpers
@@ -273,8 +356,9 @@
       WASH_ADDONS.forEach((a) => { if (o[a.key]) lines.push({ label: a.label, amount: a.price }); });
     } else if (svc === 'trash') {
       const o = state.opts.trash;
-      lines.push({ label: '기본 수거 (봉투 2개까지)', amount: 9900 });
-      if (o.extraBags > 0) lines.push({ label: '추가 봉투 ' + o.extraBags + '개', amount: o.extraBags * 1500 });
+      const kg = trashKg(o.weight);
+      lines.push({ label: '방문 기본요금', amount: TRASH_BASE });
+      lines.push({ label: '수거 무게 (' + kg + 'kg × ' + won(TRASH_PER_KG) + ')', amount: kg * TRASH_PER_KG });
       if (o.sack) lines.push({ label: '전용 수거백 제공', amount: 3000 });
       if (o.foodBag) lines.push({ label: '음식물 전용 봉투', amount: 1000 });
     } else {
@@ -294,7 +378,7 @@
     }
     if (svc === 'trash') {
       const o = state.opts.trash;
-      return o.types.join(', ') + (o.extraBags ? ' / 추가 봉투 ' + o.extraBags + '개' : '') +
+      return o.types.join(', ') + ' / 예상 무게 ' + trashKg(o.weight) + 'kg' +
         (o.sack ? ' / 전용 수거백' : '') + (o.foodBag ? ' / 음식물 봉투' : '');
     }
     const o = state.opts.errand;
@@ -372,11 +456,26 @@
     hist.innerHTML = w.history.slice(0, 30).map((h) => {
       const isCharge = h.type === 'charge';
       const amount = isCharge ? (h.amount + (h.bonus || 0)) : -h.amount;
-      const label = isCharge ? '충전' : (h.label || '이용 차감');
+      const label = isCharge ? ('충전' + (h.method ? ' · ' + h.method : '')) : (h.label || '이용 차감');
       const sub = formatDateTimeKR(h.at) + (isCharge && h.bonus ? ' · 보너스 ' + won(h.bonus) : '');
       return '<div class="wh-item"><span class="wh-label">' + esc(label) + '<small>' + esc(sub) + '</small></span>' +
         '<span class="amt' + (isCharge ? '' : ' minus') + '">' + (isCharge ? '+' : '-') + won(Math.abs(amount)) + '</span></div>';
     }).join('');
+  }
+
+  function setChargeMethod(method) {
+    chargeMethod = method || '카드·계좌이체';
+    $$('#chargeMethods [data-method]').forEach((b) => {
+      const on = b.dataset.method === chargeMethod;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', String(on));
+    });
+    const note = $('#chargeMethodNote');
+    if (note) {
+      note.textContent = chargeMethod === '온누리상품권'
+        ? '모바일·카드형 온누리상품권으로 충전합니다. 지류형 상품권은 가맹점 문의가 필요합니다.'
+        : '등록한 카드 또는 계좌이체로 충전합니다. 온누리상품권(모바일·카드형)으로도 충전할 수 있습니다.';
+    }
   }
 
   function openCharge(needed, afterAction) {
@@ -394,6 +493,7 @@
     const suggest = Math.max(30000, Math.ceil((needed || 0) / 10000) * 10000);
     $('#chargeAmount').value = suggest;
     $$('#chargePresets button').forEach((b) => b.classList.remove('is-active'));
+    setChargeMethod(chargeMethod);
     updateChargeBonus();
     setTimeout(() => $('#chargeAmount').focus(), 60);
   }
@@ -419,9 +519,9 @@
     const action = pendingChargeAction;
     const cur = levelOf(loyalty.get().xp);
     const bonus = Math.round(amount * cur.bonus);
-    const balance = wallet.charge(amount, bonus);
+    const balance = wallet.charge(amount, bonus, chargeMethod);
     closeCharge();
-    toast(won(amount) + (bonus ? ' + 보너스 ' + won(bonus) : '') + ' 충전 완료 · 잔액 ' + won(balance));
+    toast(won(amount) + (bonus ? ' + 보너스 ' + won(bonus) : '') + ' 충전 완료 · ' + chargeMethod + ' · 잔액 ' + won(balance));
     renderWallet();
     if (action === 'finalize') finalizeOrder();
   }
@@ -544,14 +644,16 @@
       html += '<div class="opt-group"><span class="opt-label">수거할 쓰레기 종류</span><div class="opt-list">' +
         TRASH_TYPES.map((t) => optRow('trash.type:' + t, t, '무료', o.types.indexOf(t) > -1)).join('') +
         '</div></div>';
-      html += '<div class="opt-group"><span class="opt-label">수거 도구 · 수량</span><div class="opt-list">' +
+      html += '<div class="opt-group"><span class="opt-label">수거 도구</span><div class="opt-list">' +
         optRow('trash.sack', '전용 수거백 제공', '+' + won(3000), o.sack) +
         optRow('trash.foodBag', '음식물 전용 봉투', '+' + won(1000), o.foodBag) +
-        '</div><div class="qty-row" style="margin-top:.65rem"><span class="opt-label" style="margin:0">추가 봉투</span>' +
-        '<button type="button" class="qty-btn" data-qty="-1" aria-label="추가 봉투 줄이기">−</button>' +
-        '<span class="qty-value" id="bagQty">' + o.extraBags + '</span>' +
-        '<button type="button" class="qty-btn" data-qty="1" aria-label="추가 봉투 늘리기">+</button>' +
-        '<span class="opt-price">개당 1,500원</span></div></div>';
+        '</div></div>';
+      html += '<div class="opt-group"><span class="opt-label">예상 무게 (kg)</span>' +
+        '<div class="qty-row"><button type="button" class="qty-btn" data-weight="-1" aria-label="예상 무게 줄이기">−</button>' +
+        '<span class="qty-value" id="weightQty">' + trashKg(o.weight) + 'kg</span>' +
+        '<button type="button" class="qty-btn" data-weight="1" aria-label="예상 무게 늘리기">+</button>' +
+        '<span class="weight-fee" id="weightFee">' + won(TRASH_BASE + trashKg(o.weight) * TRASH_PER_KG) + '</span></div>' +
+        '<p class="weight-hint">방문 기본요금 2,200원 + 1kg당 1,260원 · ' + TRASH_KG_MIN + '~' + TRASH_KG_MAX + 'kg까지 조절할 수 있습니다. (3kg 5,980원 · 5kg 8,500원 · 10kg 14,800원)</p></div>';
     } else {
       const o = state.opts.errand;
       html += '<div class="opt-group"><span class="opt-label">맡길 일</span><div class="opt-list">' +
@@ -1059,24 +1161,46 @@
       id: 'ord_sample_progress', no: 'ED-' + today.replace(/-/g, '') + '-0231', service: 'trash', status: 'progress', sample: true,
       createdAt: new Date(now.getTime() - 5 * 3600 * 1000).toISOString(), date: today,
       place: { district: '송파구', complex: '잠실 엘스', roadAddress: '서울 송파구 올림픽로 99', dong: '105동', ho: '802호', doorSpot: '현관 앞 우측, 택배함 옆', accessNote: '공동현관 자유 출입 (카드 태그)', phone: '010-4059-1234' },
-      options: { types: ['일반 쓰레기', '음식물', '재활용 · 플라스틱·비닐'], extraBags: 2, sack: true, foodBag: true },
-      optionSummary: '일반 쓰레기, 음식물, 재활용 · 플라스틱·비닐 / 추가 봉투 2개 / 전용 수거백 / 음식물 봉투',
-      lines: [{ label: '기본 수거 (봉투 2개까지)', amount: 9900 }, { label: '추가 봉투 2개', amount: 3000 }, { label: '전용 수거백 제공', amount: 3000 }, { label: '음식물 전용 봉투', amount: 1000 }],
-      total: 16900, memo: '', paid: true, paidWith: '얼리 던 페이', review: null, partnerId: null, partnerName: null
+      options: { types: ['일반 쓰레기', '음식물', '재활용 · 플라스틱·비닐'], weight: 8, sack: true, foodBag: true },
+      optionSummary: '일반 쓰레기, 음식물, 재활용 · 플라스틱·비닐 / 예상 무게 8kg / 전용 수거백 / 음식물 봉투',
+      lines: [{ label: '방문 기본요금', amount: 2200 }, { label: '수거 무게 (8kg × 1,260원)', amount: 10080 }, { label: '전용 수거백 제공', amount: 3000 }, { label: '음식물 전용 봉투', amount: 1000 }],
+      total: 16280, memo: '', paid: true, paidWith: '얼리 던 페이', review: null, partnerId: null, partnerName: null
     };
 
     const scheduled = {
       id: 'ord_sample_scheduled', no: 'ED-' + today.replace(/-/g, '') + '-0018', service: 'errand', status: 'scheduled', sample: true,
       createdAt: new Date(now.getTime() - 2 * 3600 * 1000).toISOString(), date: today,
       place: { district: '용산구', complex: '이촌 한가람', roadAddress: '서울 용산구 이촌로 200', dong: '201동', ho: '1502호', doorSpot: '현관 앞', accessNote: '경비실 사전 등록 완료', phone: '010-4059-1234' },
-      options: { items: ['breakfast', 'laundry'], custom: '' },
-      optionSummary: '우유·빵 문 앞 배치 / 세탁물 수거·새벽 배송',
-      lines: [{ label: '우유·빵 문 앞 배치', amount: 6000 }, { label: '세탁물 수거·새벽 배송', amount: 12000 }],
-      total: 18000, memo: '우유는 저지방으로 부탁드려요.', paid: true, paidWith: '얼리 던 페이', review: null, partnerId: null, partnerName: null
+      options: { items: ['breakfast', 'laundry', 'flowers'], custom: '' },
+      optionSummary: '우유·빵 문 앞 배치 / 세탁물 수거·새벽 배송 / 꽃 구독 (새벽 생화 배송)',
+      lines: [{ label: '우유·빵 문 앞 배치', amount: 6000 }, { label: '세탁물 수거·새벽 배송', amount: 12000 }, { label: '꽃 구독 (새벽 생화 배송)', amount: 14900 }],
+      total: 32900, memo: '우유는 저지방으로 부탁드려요. 꽃은 거실에 놓을 수 있게 부탁드립니다.', paid: true, paidWith: '얼리 던 페이', review: null, partnerId: null, partnerName: null
     };
 
     orders.save([scheduled, progress, done]);
     store.set(KEY.seeded, true);
+
+    /* 파트너 센터 로그인을 바로 시험해 볼 수 있도록 데모 파트너를 한 명 둡니다. */
+    if (!partnerStore.get()) {
+      partnerStore.set({
+        id: 'me',
+        name: '김도현',
+        phone: '010-2345-6789',
+        email: 'partner@earlydawn.kr',
+        passHash: hashPass(PARTNER_DEMO_PASS),
+        districts: ['송파구', '강남구', '서초구'],
+        fields: ['wash', 'trash', 'delivery'],
+        hours: '22:00–06:00',
+        gear: ['승용차', '세차 장비'],
+        intro: '지하주차장 세차 3년. 송파·강남 일대 활동합니다.',
+        registeredAt: new Date().toISOString(),
+        bank: '카카오뱅크',
+        account: '3333012345678',
+        xp: 320,
+        wallet: { earned: 0, fee: 0, available: 0, paid: 0, settlements: [], payouts: [] },
+        rating: { count: 0, sum: 0 }
+      });
+    }
   }
 
   function renderDashboard() {
@@ -1249,7 +1373,14 @@
       p.rating = p.rating || { count: 0, sum: 0 };
       p.rating.count += 1;
       p.rating.sum += reviewStars;
+      const gained = reviewStars >= 5 ? 25 : reviewStars >= 4 ? 20 : 15;
+      const before = partnerLevelOf(p.xp);
+      p.xp = Math.max(0, Number(p.xp) || 0) + gained;
       partnerStore.set(p);
+      const after = partnerLevelOf(p.xp);
+      renderPartnerReviews(p);
+      renderPartnerReputationGrid();
+      if (after.lv > before.lv) toast('리뷰로 파트너 XP +' + gained + ' · Lv.' + after.lv + ' ' + after.name + '(으)로 승급했습니다.');
     }
     addXp(20, 3, '리뷰 작성');
     closeReview();
@@ -1277,6 +1408,9 @@
 
     $('#pName').value = p.name || (session.get() ? session.get().name : '') || '';
     $('#pPhone').value = p.phone || '';
+    if ($('#pEmail')) $('#pEmail').value = p.email || (session.get() ? session.get().email : '') || '';
+    if ($('#pPass')) { $('#pPass').value = ''; $('#pPass').placeholder = p.passHash ? '변경할 때만 입력 (4자 이상)' : '4자 이상'; }
+    if ($('#pPassHint')) $('#pPassHint').textContent = p.passHash ? '비밀번호는 다시 설정하지 않으면 그대로 유지됩니다.' : '파트너 센터 로그인에 사용할 비밀번호입니다. 테스트 계정은 ' + PARTNER_DEMO_PASS + '.';
     if (p.hours) $('#pHours').value = p.hours;
     $('#pIntro').value = p.intro || '';
     $$('#pGear input').forEach((i) => { i.checked = (p.gear || []).indexOf(i.value) > -1; });
@@ -1287,6 +1421,7 @@
     return {
       name: $('#pName').value.trim(),
       phone: $('#pPhone').value.trim(),
+      email: $('#pEmail') ? $('#pEmail').value.trim() : '',
       districts: $$('#pDistricts .area-chip.is-active').map((b) => b.dataset.area),
       fields: $$('#pFields input:checked').map((i) => i.dataset.pfield),
       hours: $('#pHours').value,
@@ -1302,6 +1437,11 @@
     if (!data.name) { $('.field-error[data-error-for="pinfo"]').textContent = '이름을 입력해 주세요.'; toast('이름을 입력해 주세요.', 'error'); return; }
     const digits = data.phone.replace(/[^0-9]/g, '');
     if (digits.length < 9 || digits.length > 11) { $('.field-error[data-error-for="pinfo"]').textContent = '연락처를 정확히 입력해 주세요.'; toast('연락처를 확인해 주세요.', 'error'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) { $('.field-error[data-error-for="pinfo"]').textContent = '파트너 로그인에 사용할 이메일을 정확히 입력해 주세요.'; toast('이메일을 확인해 주세요.', 'error'); return; }
+    const passInput = $('#pPass') ? $('#pPass').value : '';
+    const existingPartner = partnerStore.get();
+    if (passInput && passInput.length < 4) { $('.field-error[data-error-for="pinfo"]').textContent = '파트너 비밀번호는 4자 이상으로 정해 주세요.'; toast('비밀번호는 4자 이상이어야 합니다.', 'error'); return; }
+    if (!existingPartner && passInput.length < 4) { $('.field-error[data-error-for="pinfo"]').textContent = '파트너 비밀번호(4자 이상)를 입력해 주세요.'; toast('파트너 비밀번호를 입력해 주세요.', 'error'); return; }
     if (!data.districts.length) { $('.field-error[data-error-for="pdistrict"]').textContent = '활동 가능 자치구를 하나 이상 선택해 주세요.'; toast('활동 가능 자치구를 선택해 주세요.', 'error'); return; }
     if (!data.fields.length) { $('.field-error[data-error-for="pfield"]').textContent = '전문 분야를 하나 이상 선택해 주세요.'; toast('전문 분야를 선택해 주세요.', 'error'); return; }
     if (!$('#pAgree').checked) { $('.field-error[data-error-for="pagree"]').textContent = '체험용 파트너 등록 안내를 확인해 주세요.'; toast('등록 안내에 체크해 주세요.', 'error'); return; }
@@ -1312,11 +1452,15 @@
       registeredAt: new Date().toISOString(),
       bank: '',
       account: '',
+      xp: 0,
       wallet: { earned: 0, fee: 0, available: 0, paid: 0, settlements: [], payouts: [] },
       rating: { count: 0, sum: 0 }
     }, existing || {}, data);
+    partner.passHash = passInput ? hashPass(passInput) : (existing && existing.passHash) || hashPass(PARTNER_DEMO_PASS);
     partnerStore.set(partner);
+    partnerSession.set({ email: partner.email || '', at: new Date().toISOString() });
     toast(data.name + ' 파트너 님, 등록이 완료되었습니다. 배정 콜을 확인해 보세요.');
+    renderPartnerReputationGrid();
     showPartnerSub('dash');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1324,29 +1468,143 @@
   /* ---------------------------------------------------------
      Partner: dashboard
      --------------------------------------------------------- */
+  function openPartnerLogin() {
+    const p = partnerStore.get();
+    const emailEl = $('#partnerLoginEmail');
+    if (emailEl) emailEl.value = (p && (p.email || p.phone)) || 'partner@earlydawn.kr';
+    const passEl = $('#partnerLoginPass');
+    if (passEl) passEl.value = '';
+    if ($('#partnerLoginErr')) $('#partnerLoginErr').textContent = '';
+    if ($('#partnerLoginHint')) {
+      $('#partnerLoginHint').textContent = p
+        ? '테스트 계정 — ' + ((p.email) || (p.phone || '')) + ' / 비밀번호 ' + PARTNER_DEMO_PASS
+        : '아직 등록된 파트너가 없습니다. 파트너 가입에서 비밀번호를 설정해 주세요.';
+    }
+    if ($('#partnerLoginName')) $('#partnerLoginName').textContent = p ? p.name + ' 파트너' : '';
+  }
+
+  function submitPartnerLogin() {
+    const p = partnerStore.get();
+    if (!p) { showPartnerSub('apply'); return; }
+    const id = ($('#partnerLoginEmail').value || '').trim();
+    const pass = $('#partnerLoginPass').value || '';
+    const digits = id.replace(/[^0-9]/g, '');
+    const idOk = (p.email && id.toLowerCase() === String(p.email).toLowerCase()) ||
+      (digits.length >= 9 && (p.phone || '').replace(/[^0-9]/g, '') === digits);
+    const passOk = pass && p.passHash && hashPass(pass) === p.passHash;
+    if (!idOk) { $('#partnerLoginErr').textContent = '등록된 파트너 이메일 또는 연락처와 다릅니다.'; return; }
+    if (!passOk) { $('#partnerLoginErr').textContent = '비밀번호가 맞지 않습니다. (테스트 비밀번호 ' + PARTNER_DEMO_PASS + ')'; return; }
+    partnerSession.set({ email: p.email || '', at: new Date().toISOString() });
+    toast(p.name + ' 파트너 님, 파트너 센터에 로그인했습니다.');
+    showPartnerSub('dash');
+  }
+
   function showPartnerSub(which) {
     if (!$('#view-partner')) return;
     const p = partnerStore.get();
     if (which === 'dash' && !p) which = 'apply';
+    if (which === 'dash' && p && !partnerSession.get()) which = 'login';
     $('#partnerLanding').hidden = which !== 'landing';
     $('#partnerApply').hidden = which !== 'apply';
+    if ($('#partnerLogin')) $('#partnerLogin').hidden = which !== 'login';
     $('#partnerDash').hidden = which !== 'dash';
     if (which === 'apply') buildPartnerForm(p);
+    if (which === 'login') openPartnerLogin();
     if (which === 'dash') renderPartnerDash();
     if (which === 'landing') window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
-  function partnerRatingText(p) {
+  function partnerStats(p) {
     const mine = orders.all().filter((o) => o.partnerId === 'me');
     const reviewed = mine.filter((o) => o.review);
     const avg = reviewed.length ? (reviewed.reduce((s, o) => s + o.review.rating, 0) / reviewed.length) : 0;
     const accepted = mine.filter((o) => o.status === 'progress' || o.status === 'done').length;
     const doneCount = mine.filter((o) => o.status === 'done').length;
     const rate = accepted ? Math.round((doneCount / accepted) * 100) : 0;
-    if (!reviewed.length) {
-      return '<span class="rep-star">★ —</span><span>아직 평점이 없습니다 (신규 파트너)</span><span>완료율 <strong>' + (accepted ? rate + '%</strong>' : '—</strong>') + '</span><span>완료 <strong>' + doneCount + '건</strong></span>';
+    const temp = Math.max(0, Math.min(99.9, 36.5 + (reviewed.length ? (avg - 3.5) * 7 : 0) + Math.min(9, doneCount * 0.4)));
+    return { reviews: reviewed, avg: avg, accepted: accepted, done: doneCount, rate: rate, temp: temp };
+  }
+
+  function partnerRatingText(p) {
+    const s = partnerStats(p);
+    const lv = partnerLevelOf(p && p.xp);
+    const badge = '<span class="ptag is-gold">Lv.' + lv.lv + ' ' + esc(lv.name) + '</span>';
+    if (!s.reviews.length) {
+      return badge + '<span class="rep-star">★ —</span><span>아직 평점이 없습니다 (신규 파트너)</span>' +
+        '<span>평판 <strong>' + s.temp.toFixed(1) + '°</strong></span>' +
+        '<span>완료율 <strong>' + (s.accepted ? s.rate + '%</strong>' : '—</strong>') + '</span><span>완료 <strong>' + s.done + '건</strong></span>';
     }
-    return '<span class="rep-star">★ ' + avg.toFixed(1) + '</span><span>평점 ' + reviewed.length + '건</span><span>완료율 <strong>' + rate + '%</strong></span><span>완료 <strong>' + doneCount + '건</strong></span>';
+    return badge + '<span class="rep-star">★ ' + s.avg.toFixed(1) + '</span><span>평점 ' + s.reviews.length + '건</span>' +
+      '<span>평판 <strong>' + s.temp.toFixed(1) + '°</strong></span>' +
+      '<span>완료율 <strong>' + s.rate + '%</strong></span><span>완료 <strong>' + s.done + '건</strong></span>';
+  }
+
+  function renderPartnerLevel(p) {
+    const el = $('#partnerLevel');
+    if (!el) return;
+    const lv = partnerLevelOf(p.xp);
+    const span = lv.next ? (lv.next.min - lv.min) : 1;
+    const done = lv.next ? (lv.xp - lv.min) : 1;
+    const pct = lv.next ? Math.max(4, Math.min(100, Math.round((done / span) * 100))) : 100;
+    el.innerHTML =
+      '<div class="plevel-head">' +
+      '<span class="level-badge">Lv.' + lv.lv + '</span>' +
+      '<div class="level-title"><p class="level-name">' + esc(lv.name) + '</p>' +
+      '<p class="level-next">' + (lv.next ? ('다음 등급 ' + esc(lv.next.name) + '까지 ' + (lv.next.min - lv.xp) + ' XP') : '최고 등급입니다') + '</p></div>' +
+      '<div class="plevel-fee"><span>현재 수수료</span><strong>' + feePct(lv.fee) + '</strong></div>' +
+      '</div>' +
+      '<div class="xp-bar"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="plevel-foot"><span>파트너 XP <strong>' + lv.xp + '</strong></span><span>' + esc(lv.benefit) + '</span></div>' +
+      '<div class="plevel-steps">' + PARTNER_LEVELS.map((l) =>
+        '<span class="plevel-step' + (l.lv === lv.lv ? ' is-on' : '') + (l.min <= lv.xp ? ' is-done' : '') + '">Lv.' + l.lv + ' ' + esc(l.name) + ' · ' + feePct(l.fee) + '</span>'
+      ).join('') + '</div>';
+  }
+
+  function renderPartnerReviews(p) {
+    const el = $('#partnerReviews');
+    if (!el) return;
+    const s = partnerStats(p);
+    const list = s.reviews.slice(0, 6);
+    el.innerHTML = list.length
+      ? list.map((o) => '<li class="preview-item"><div class="preview-top"><strong>★ ' + o.review.rating.toFixed(1) + '</strong>' +
+        '<span>' + esc(SERVICE_NAME[o.service] || '') + ' · ' + esc(formatDateTimeKR(o.review.at)) + '</span></div>' +
+        (o.review.text ? '<p>' + esc(o.review.text) + '</p>' : '') +
+        ((o.review.tags && o.review.tags.length) ? '<div class="preview-tags">' + o.review.tags.map((t) => '<span>' + esc(t) + '</span>').join('') + '</div>' : '') + '</li>').join('')
+      : '<li class="wh-empty">아직 받은 리뷰가 없습니다. 콜을 완료하고 좋은 리뷰를 받으면 여기에 쌓입니다.</li>';
+  }
+
+  function renderPartnerReputationGrid() {
+    const grid = $('#partnerRepGrid');
+    if (!grid) return;
+    const card = (name, fields, district, xp, avg, count, temp, reviews, mine) => {
+      const lv = partnerLevelOf(xp);
+      return '<article class="prep-card' + (mine ? ' is-mine' : '') + '">' +
+        '<div class="prep-head"><div><p class="prep-name">' + esc(name) + (mine ? ' <span class="ptag is-mint">내 파트너</span>' : '') + '</p>' +
+        '<p class="prep-meta">' + esc(fields) + ' · ' + esc(district) + '</p></div>' +
+        '<span class="level-badge">Lv.' + lv.lv + '</span></div>' +
+        '<div class="prep-stats"><div><span>평점</span><strong>★ ' + (count ? avg.toFixed(1) : '—') + '</strong></div>' +
+        '<div><span>평판</span><strong>' + temp.toFixed(1) + '°</strong></div>' +
+        '<div><span>완료</span><strong>' + count + '건</strong></div></div>' +
+        '<p class="prep-level">' + esc(lv.name) + ' · ' + esc(lv.benefit) + '</p>' +
+        (reviews.length
+          ? '<details class="prep-review"><summary>최근 리뷰 ' + reviews.length + '개 보기</summary><ul>' + reviews.map((r) =>
+            '<li><div class="preview-top"><strong>★ ' + r.rating.toFixed(1) + '</strong><span>' + esc(r.at) + '</span></div>' + (r.text ? '<p>' + esc(r.text) + '</p>' : '') + '</li>'
+          ).join('') + '</ul></details>'
+          : '<p class="prep-empty">아직 등록된 리뷰가 없습니다.</p>') +
+        '</article>';
+    };
+    const cards = [];
+    const me = partnerStore.get();
+    if (me) {
+      const s = partnerStats(me);
+      const fieldLabels = (me.fields || []).map((f) => (PARTNER_FIELDS.filter((x) => x.key === f)[0] || {}).label || f).join(' · ') || '활동 분야 미설정';
+      cards.push(card(me.name + ' 파트너', fieldLabels, (me.districts || []).slice(0, 3).join(' · ') || '지역 미설정', me.xp, s.avg, s.done, s.temp,
+        s.reviews.map((o) => ({ rating: o.review.rating, at: formatDateTimeKR(o.review.at), text: o.review.text })), true));
+    }
+    FEATURED_PARTNERS.forEach((pt) => {
+      cards.push(card(pt.name + ' 파트너', pt.fields, pt.district, pt.xp, pt.rating, pt.count, pt.temp, pt.reviews, false));
+    });
+    grid.innerHTML = cards.join('');
   }
 
   function renderPartnerDash() {
@@ -1374,6 +1632,10 @@
       ((p.gear || []).length ? '<span class="ptag">' + esc(p.gear.join(' · ')) + '</span>' : '');
 
     $('#partnerRep').innerHTML = partnerRatingText(p);
+    renderPartnerLevel(p);
+    renderPartnerReviews(p);
+    if ($('#settleRate')) $('#settleRate').textContent = feePct(partnerFee(p));
+    if ($('#settleRateNote')) $('#settleRateNote').textContent = '지급 가능 금액 · 등급 수수료 ' + feePct(partnerFee(p)) + ' 제외';
 
     // filters
     $$('#callTabs .tab').forEach((t) => t.classList.toggle('is-active', t.dataset.callFilter === state.callFilter));
@@ -1414,7 +1676,7 @@
     const fieldKey = (SERVICE_FIELDS[o.service] || [])[0];
     const inArea = (p.districts || []).indexOf(o.place.district) > -1;
     const inField = (SERVICE_FIELDS[o.service] || []).some((f) => (p.fields || []).indexOf(f) > -1);
-    const net = Math.round(o.total * (1 - FEE_RATE));
+    const net = Math.round(o.total * (1 - partnerFee(p)));
     const mine = o.partnerId === 'me';
     const phoneLine = o.status === 'scheduled'
       ? '<span style="color:#6F7B96">연락처는 수락 후 공개</span>'
@@ -1458,7 +1720,7 @@
     renderOrders();
   }
 
-  function completeCall(id) {
+  function completeCall(id, photos) {
     const p = partnerStore.get();
     const order = orders.find(id);
     if (!p || !order) return;
@@ -1473,25 +1735,104 @@
       worker: p.name + ' 파트너',
       checklist: checklistMap[order.service] || ['작업 완료'],
       note: '요청하신 항목 모두 완료했습니다. 이상 있으면 말씀해 주세요.',
-      photos: order.service === 'wash'
-        ? [{ src: 'assets/report-before.jpg', label: 'BEFORE' }, { src: 'assets/report-after.jpg', label: 'AFTER' }]
-        : []
+      photos: photos || []
     };
     orders.update(id, { status: 'done', report: report, completedAt: now, partnerId: 'me', partnerName: p.name + ' 파트너' });
 
-    const fee = Math.round(order.total * FEE_RATE);
+    const levelBefore = partnerLevelOf(p.xp);
+    const feeRate = partnerFee(p);
+    const fee = Math.round(order.total * feeRate);
     const net = order.total - fee;
     const walletData = p.wallet || { earned: 0, fee: 0, available: 0, paid: 0, settlements: [], payouts: [] };
     walletData.earned += net;
     walletData.fee += fee;
     walletData.available += net;
-    walletData.settlements.unshift({ at: now, orderNo: order.no, gross: order.total, fee: fee, net: net });
+    walletData.settlements.unshift({ at: now, orderNo: order.no, gross: order.total, fee: fee, net: net, feeRate: feeRate });
     p.wallet = walletData;
+    p.xp = Math.max(0, Number(p.xp) || 0) + PARTNER_XP_COMPLETE;
     partnerStore.set(p);
 
-    toast('새벽 완료 처리되었습니다. 고객 리포트 발송 · 정산 ' + won(net) + ' 적립');
+    const levelAfter = partnerLevelOf(p.xp);
+    toast('새벽 완료 처리되었습니다. 고객 리포트 발송 · 정산 ' + won(net) + ' 적립 (+' + PARTNER_XP_COMPLETE + ' XP)');
+    if (levelAfter.lv > levelBefore.lv) {
+      toast('파트너 등급이 Lv.' + levelAfter.lv + ' ' + levelAfter.name + '(으)로 올라갔습니다 · 수수료 ' + feePct(levelAfter.fee));
+    }
     renderPartnerDash();
     renderOrders();
+    renderPartnerReputationGrid();
+  }
+
+  /* ---------------------------------------------------------
+     Partner: wash before / after proof
+     --------------------------------------------------------- */
+  let washProofOrderId = null;
+  let washProof = { before: null, after: null };
+
+  function openWashComplete(id) {
+    const order = orders.find(id);
+    if (!order) return;
+    const modal = $('#washPhotoModal');
+    if (!modal) { completeCall(id); return; }
+    washProofOrderId = id;
+    washProof = { before: null, after: null };
+    if ($('#washPhotoSub')) {
+      $('#washPhotoSub').textContent = SERVICE_NAME[order.service] + ' · ' + placeText(order.place) + ' · ' + whenText(order);
+    }
+    if ($('#washPhotoErr')) $('#washPhotoErr').textContent = '';
+    renderWashProof();
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+
+  function closeWashComplete() {
+    const modal = $('#washPhotoModal');
+    if (modal) modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    washProofOrderId = null;
+  }
+
+  function renderWashProof() {
+    [['before', '#washBeforePreview'], ['after', '#washAfterPreview']].forEach((pair) => {
+      const el = $(pair[1]);
+      if (!el) return;
+      const k = pair[0];
+      el.classList.toggle('has-photo', !!washProof[k]);
+      el.innerHTML = washProof[k]
+        ? '<img src="' + esc(washProof[k]) + '" alt="' + (k === 'before' ? '세차 전 사진' : '세차 후 사진') + '" />'
+        : '<span>' + (k === 'before' ? '세차 전 (Before)' : '세차 후 (After)') + ' 사진</span>';
+    });
+  }
+
+  function readWashImage(file, slot) {
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { toast('이미지 파일만 올릴 수 있습니다.', 'error'); return; }
+    if (file.size > 1.5 * 1024 * 1024) { toast('1.5MB 이하 이미지를 올려 주세요.', 'error'); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      washProof[slot] = String(reader.result);
+      renderWashProof();
+      if ($('#washPhotoErr')) $('#washPhotoErr').textContent = '';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function fillSampleWashProof() {
+    washProof = { before: 'assets/report-before.jpg', after: 'assets/report-after.jpg' };
+    renderWashProof();
+    if ($('#washPhotoErr')) $('#washPhotoErr').textContent = '';
+    toast('샘플 세차 전·후 사진을 채웠습니다.');
+  }
+
+  function submitWashComplete() {
+    const order = orders.find(washProofOrderId);
+    if (!order) { closeWashComplete(); return; }
+    if (!washProof.before || !washProof.after) {
+      if ($('#washPhotoErr')) $('#washPhotoErr').textContent = '세차 전·후 사진을 모두 등록해 주세요. (샘플 사진 채우기로도 확인할 수 있습니다)'; 
+      return;
+    }
+    const photos = [{ src: washProof.before, label: 'BEFORE · 세차 전' }, { src: washProof.after, label: 'AFTER · 세차 후' }];
+    closeWashComplete();
+    completeCall(order.id, photos);
   }
 
   function requestPayout() {
@@ -1651,12 +1992,14 @@
     optPanel.addEventListener('change', (e) => { if (e.target.matches('[data-opt]')) handleOptionChange(e.target); });
     optPanel.addEventListener('input', (e) => { if (e.target.matches('textarea[data-opt], input[type="text"][data-opt]')) handleOptionChange(e.target); });
     optPanel.addEventListener('click', (e) => {
-      const qtyBtn = e.target.closest('[data-qty]');
-      if (!qtyBtn) return;
+      const weightBtn = e.target.closest('[data-weight]');
+      if (!weightBtn) return;
       const o = state.opts.trash;
-      o.extraBags = Math.max(0, Math.min(6, o.extraBags + Number(qtyBtn.dataset.qty)));
-      const qtyEl = $('#bagQty');
-      if (qtyEl) qtyEl.textContent = o.extraBags;
+      o.weight = trashKg(trashKg(o.weight) + Number(weightBtn.dataset.weight));
+      const weightEl = $('#weightQty');
+      if (weightEl) weightEl.textContent = o.weight + 'kg';
+      const feeEl = $('#weightFee');
+      if (feeEl) feeEl.textContent = won(TRASH_BASE + o.weight * TRASH_PER_KG);
       updateSummary();
     });
 
@@ -1780,6 +2123,7 @@
       updateChargeBonus();
     });
     $('#chargeSubmit').addEventListener('click', submitCharge);
+    $$('#chargeMethods [data-method]').forEach((b) => b.addEventListener('click', () => setChargeMethod(b.dataset.method)));
     $$('[data-close-charge]').forEach((b) => b.addEventListener('click', closeCharge));
     $('#chargeModal').addEventListener('click', (e) => { if (e.target.id === 'chargeModal') closeCharge(); });
 
@@ -1814,6 +2158,10 @@
     });
     $('#partnerForm').addEventListener('submit', (e) => { e.preventDefault(); submitPartner(); });
     $('#partnerEditBtn').addEventListener('click', () => showPartnerSub('apply'));
+    if ($('#partnerLoginBtn')) $('#partnerLoginBtn').addEventListener('click', submitPartnerLogin);
+    if ($('#partnerLoginPass')) $('#partnerLoginPass').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submitPartnerLogin(); } });
+    if ($('#partnerLogoutBtn')) $('#partnerLogoutBtn').addEventListener('click', partnerLogout);
+    $$('[data-partner-logout]').forEach((b) => b.addEventListener('click', partnerLogout));
 
     // partner dashboard
     $('#callTabs').addEventListener('click', (e) => {
@@ -1826,11 +2174,26 @@
       const acc = e.target.closest('[data-accept]');
       if (acc) { acceptCall(acc.dataset.accept); return; }
       const comp = e.target.closest('[data-complete]');
-      if (comp) { completeCall(comp.dataset.complete); return; }
+      if (comp) {
+        const target = orders.find(comp.dataset.complete);
+        if (target && target.service === 'wash') { openWashComplete(target.id); return; }
+        completeCall(comp.dataset.complete);
+        return;
+      }
       const det = e.target.closest('[data-order-detail]');
       if (det) openOrder(det.dataset.orderDetail);
     });
     $('#payoutBtn').addEventListener('click', requestPayout);
+
+    // wash before / after proof
+    if ($('#washPhotoModal')) {
+      $$('[data-close-wash]').forEach((b) => b.addEventListener('click', closeWashComplete));
+      $('#washPhotoModal').addEventListener('click', (e) => { if (e.target.id === 'washPhotoModal') closeWashComplete(); });
+      if ($('#washBeforeInput')) $('#washBeforeInput').addEventListener('change', (e) => readWashImage(e.target.files[0], 'before'));
+      if ($('#washAfterInput')) $('#washAfterInput').addEventListener('change', (e) => readWashImage(e.target.files[0], 'after'));
+      if ($('#washSampleBtn')) $('#washSampleBtn').addEventListener('click', fillSampleWashProof);
+      if ($('#washCompleteBtn')) $('#washCompleteBtn').addEventListener('click', submitWashComplete);
+    }
     $('#payoutList').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-payout-done]');
       if (!btn) return;
@@ -1921,6 +2284,7 @@
     updateSummary();
     renderLevel();
     renderWallet();
+    renderPartnerReputationGrid();
     fillFromProfile(false);
     setStep(1);
 

@@ -1,6 +1,6 @@
 /* 얼리 던 · EARLY DAWN — 오프라인 셸 (체험용)
    코드/HTML은 network-first로 항상 최신을 쓰고, 실패 시 캐시로 대체합니다. */
-const CACHE = 'early-dawn-v4';
+const CACHE = 'early-dawn-v5';
 const SHELL = [
   '/',
   '/index.html',

@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>얼리 던 테스트 센터 — 로그인하고 전 기능 체험</title>
+<meta name="description" content="얼리 던(EARLY DAWN) 체험용 테스트 센터. 원클릭 테스트 계정으로 로그인해 입주민·파트너 전 기능을 5분 안에 확인하세요." />
+<meta name="theme-color" content="#070B16" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070B16'/%3E%3Cpath d='M40 45a17 17 0 1 1-13-27 14 14 0 0 0 13 27Z' fill='%23E9C87F'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assets/style.css?v=20261212e" />
+<style>
+/* ============ 테스트 센터 전용 ============ */
+.t-main { position: relative; z-index: 1; }
+.t-wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 96px; }
+
+/* hero */
+.t-hero { padding: clamp(40px, 6vw, 72px) 0 clamp(24px, 4vw, 40px); }
+.t-hero h1 { font-size: clamp(1.85rem, 4.4vw, 2.9rem); letter-spacing: -0.035em; }
+.t-hero h1 em { font-style: normal; color: var(--gold-2); }
+.t-lede { color: var(--muted); margin-top: 1.1rem; max-width: 720px; font-size: 1.02rem; }
+.t-lede strong { color: var(--text); font-weight: 600; }
+.t-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1.4rem; }
+.t-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.78rem; color: #C9D2E8;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--line);
+  border-radius: 999px; padding: 0.34rem 0.72rem;
+}
+.t-chip i { width: 5px; height: 5px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+
+/* block */
+.t-block { margin-top: clamp(36px, 5vw, 56px); }
+.t-block-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 1.1rem; }
+.t-block-head h2 { font-size: clamp(1.2rem, 2.4vw, 1.6rem); }
+.t-block-head .t-block-sub { color: var(--muted); font-size: 0.9rem; margin-top: 0.4rem; max-width: 640px; }
+.t-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 8px;
+  background: rgba(233, 200, 127, 0.13); border: 1px solid rgba(233, 200, 127, 0.32);
+  color: var(--gold-2); font-size: 0.82rem; font-weight: 700; margin-right: 8px;
+}
+
+/* card */
+.t-card {
+  background: linear-gradient(180deg, rgba(18, 26, 48, 0.86), rgba(14, 21, 38, 0.92));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(18px, 2.6vw, 26px);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.t-card-plain { background: rgba(14, 21, 38, 0.6); box-shadow: none; }
+
+/* state */
+.t-state-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line); }
+.t-stat { background: #0C1322; padding: 0.85rem 1rem; min-width: 0; }
+.t-stat span { display: block; font-size: 0.72rem; color: var(--muted-2); letter-spacing: 0.02em; }
+.t-stat strong { display: block; font-size: 0.98rem; font-weight: 600; margin-top: 0.28rem; overflow-wrap: anywhere; }
+.t-stat strong.is-gold { color: var(--gold-2); }
+.t-stat strong.is-mint { color: var(--mint); }
+.t-state-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 1rem; }
+.t-state-note { font-size: 0.78rem; color: var(--muted-2); overflow-wrap: anywhere; }
+.t-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.t-empty { color: var(--muted-2); font-size: 0.86rem; }
+
+/* accounts */
+.t-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.t-account { position: relative; display: flex; flex-direction: column; gap: 0.7rem; transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s; }
+.t-account:hover { transform: translateY(-2px); border-color: var(--line-strong); }
+.t-account.is-active { border-color: rgba(233, 200, 127, 0.55); box-shadow: 0 22px 50px -26px rgba(233, 200, 127, 0.55); }
+.t-account-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.t-account-role { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+.t-account h3 { font-size: 1.06rem; margin-top: 0.3rem; }
+.t-level-badge {
+  font-size: 0.74rem; font-weight: 700; color: #171509;
+  background: linear-gradient(135deg, #F6E6BC, #E5C078 60%, #D9B166);
+  border-radius: 999px; padding: 0.24rem 0.62rem; white-space: nowrap; flex: none;
+}
+.t-account p { color: var(--muted); font-size: 0.86rem; line-height: 1.62; }
+.t-account-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.t-account-meta span { font-size: 0.74rem; color: #C9D2E8; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); border-radius: 8px; padding: 0.22rem 0.5rem; }
+.t-account .btn { margin-top: auto; }
+.t-applied {
+  border-top: 1px dashed rgba(255, 255, 255, 0.14);
+  padding-top: 0.8rem; margin-top: 0.1rem;
+  display: flex; flex-direction: column; gap: 0.6rem;
+}
+.t-applied-label { display: flex; align-items: center; gap: 6px; font-size: 0.74rem; color: var(--mint); font-weight: 600; }
+.t-applied-label::before { content: "✓"; }
+.t-applied-dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 0.8rem; }
+.t-applied-dl div { min-width: 0; }
+.t-applied-dl dt { font-size: 0.7rem; color: var(--muted-2); }
+.t-applied-dl dd { font-size: 0.86rem; font-weight: 600; overflow-wrap: anywhere; }
+
+/* login box */
+.t-login { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 14px; }
+.t-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); border-radius: 12px; }
+.t-tab {
+  flex: 1 1 0; min-width: 96px; border: none; background: none; color: var(--muted);
+  font-size: 0.82rem; font-weight: 600; padding: 0.5rem 0.6rem; border-radius: 9px; cursor: pointer;
+  transition: background 0.18s, color 0.18s; white-space: nowrap;
+}
+.t-tab:hover { color: var(--text); }
+.t-tab.is-active { background: rgba(233, 200, 127, 0.16); color: var(--gold-2); box-shadow: inset 0 0 0 1px rgba(233, 200, 127, 0.3); }
+.t-panel[hidden] { display: none; }
+.t-field { margin-top: 0.85rem; min-width: 0; }
+.t-field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.35rem; }
+.t-field input {
+  width: 100%; min-width: 0;
+  background: rgba(7, 11, 22, 0.85); border: 1px solid var(--line-strong);
+  border-radius: 10px; padding: 0.68rem 0.8rem; color: var(--text);
+  font-family: inherit; font-size: 0.92rem;
+}
+.t-field input:focus { outline: 2px solid rgba(233, 200, 127, 0.45); outline-offset: 1px; border-color: rgba(233, 200, 127, 0.4); }
+.t-field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.t-hint { font-size: 0.76rem; color: var(--muted-2); margin-top: 0.6rem; line-height: 1.6; }
+.t-err { color: var(--danger); font-size: 0.78rem; margin-top: 0.5rem; min-height: 1.1em; }
+.t-provider { display: flex; flex-direction: column; gap: 8px; margin-top: 0.85rem; }
+.t-acc-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+  border-radius: 11px; padding: 0.6rem 0.75rem; cursor: pointer; text-align: left;
+  transition: background 0.18s, border-color 0.18s; color: var(--text);
+}
+.t-acc-btn:hover { background: rgba(255, 255, 255, 0.075); border-color: var(--line-strong); }
+.t-acc-btn .t-avatar {
+  width: 30px; height: 30px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(233, 200, 127, 0.16); color: var(--gold-2); font-weight: 700; font-size: 0.85rem;
+}
+.t-acc-btn .t-acc-info { min-width: 0; }
+.t-acc-btn .t-acc-name { display: block; font-size: 0.88rem; font-weight: 600; }
+.t-acc-btn .t-acc-mail { display: block; font-size: 0.74rem; color: var(--muted-2); overflow-wrap: anywhere; }
+.t-side { display: flex; flex-direction: column; gap: 0.7rem; }
+.t-side-list { display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.84rem; color: var(--muted); }
+.t-side-list li { display: flex; gap: 8px; align-items: flex-start; }
+.t-side-list li::before { content: "·"; color: var(--gold); font-weight: 700; }
+
+/* steps */
+.t-progress { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: var(--muted); }
+.t-progress-bar { flex: 1; min-width: 70px; max-width: 200px; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.t-progress-bar span { display: block; height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #E5C078, #F6E6BC); transition: width 0.3s var(--ease); }
+.t-steps { display: flex; flex-direction: column; gap: 10px; }
+.t-step { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.t-step-num {
+  width: 30px; height: 30px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.84rem; font-weight: 700;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line-strong); color: var(--muted);
+}
+.t-step.is-done .t-step-num { background: rgba(127, 227, 196, 0.16); border-color: rgba(127, 227, 196, 0.45); color: var(--mint); }
+.t-step.is-done .t-step-title { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(154, 165, 190, 0.5); }
+.t-step-body { min-width: 0; }
+.t-step-title { font-size: 0.98rem; font-weight: 600; letter-spacing: -0.02em; }
+.t-step-desc { color: var(--muted); font-size: 0.85rem; margin-top: 0.3rem; line-height: 1.62; }
+.t-step-desc b { color: var(--gold-2); font-weight: 600; }
+.t-step-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.6rem; }
+.t-step-links a {
+  font-size: 0.76rem; color: var(--gold-2); border: 1px solid rgba(233, 200, 127, 0.35);
+  border-radius: 999px; padding: 0.24rem 0.62rem; transition: background 0.18s;
+  white-space: nowrap;
+}
+.t-step-links a:hover { background: rgba(233, 200, 127, 0.12); }
+.t-step-links a.t-recommend { background: rgba(233, 200, 127, 0.14); font-weight: 600; }
+.t-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; padding: 0.2rem 0; }
+.t-check input { appearance: none; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--line-strong); background: rgba(7, 11, 22, 0.8); cursor: pointer; position: relative; flex: none; }
+.t-check input:checked { background: rgba(127, 227, 196, 0.9); border-color: var(--mint); }
+.t-check input:checked::after { content: "✓"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; color: #08120F; font-weight: 800; }
+.t-check span { font-size: 0.76rem; color: var(--muted-2); white-space: nowrap; }
+.t-check input:checked + span { color: var(--mint); }
+
+/* reset */
+.t-reset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.t-reset h3 { font-size: 0.98rem; }
+.t-reset p { color: var(--muted); font-size: 0.84rem; margin: 0.45rem 0 0.9rem; line-height: 1.62; }
+.t-reset .t-danger { border-color: rgba(240, 133, 125, 0.4); color: #F0857D; }
+.t-reset .t-danger:hover { background: rgba(240, 133, 125, 0.1); }
+.t-keys { margin-top: 0.9rem; font-size: 0.78rem; color: var(--muted-2); overflow-wrap: anywhere; }
+.t-keys summary { cursor: pointer; color: var(--muted); }
+.t-keys code { color: var(--gold-2); font-size: 0.76rem; }
+
+/* footer */
+.t-foot { border-top: 1px solid var(--line); margin-top: 20px; padding: 1.4rem 0 2.4rem; color: var(--muted-2); font-size: 0.78rem; line-height: 1.7; }
+
+/* toast */
+.t-toast-wrap { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; width: min(92vw, 460px); }
+.t-toast {
+  background: rgba(14, 21, 38, 0.96); border: 1px solid rgba(233, 200, 127, 0.4);
+  color: var(--text); border-radius: 12px; padding: 0.7rem 0.9rem; font-size: 0.85rem;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.9); animation: tIn 0.22s ease;
+}
+.t-toast.is-error { border-color: rgba(240, 133, 125, 0.5); }
+.t-toast.is-out { opacity: 0; transform: translateY(6px); transition: opacity 0.25s, transform 0.25s; }
+@keyframes tIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* header */
+.t-header-tag { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(233, 200, 127, 0.35); border-radius: 999px; padding: 0.2rem 0.55rem; white-space: nowrap; }
+.t-header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+@media (max-width: 860px) {
+  .t-login, .t-reset { grid-template-columns: 1fr; }
+  .t-grid3 { grid-template-columns: 1fr; }
+  .t-state-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .t-wrap { padding: 0 16px 72px; }
+  .t-header-tag { display: none; }
+  .t-step { grid-template-columns: 28px minmax(0, 1fr); }
+  .t-step > .t-check { grid-column: 2; justify-self: start; }
+  .t-step-num { width: 26px; height: 26px; font-size: 0.78rem; }
+  .t-applied-dl { grid-template-columns: 1fr; }
+  .t-actions .btn { flex: 1 1 100%; }
+  .t-field-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/" aria-label="얼리 던 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M22.4 24.6a11 11 0 1 1-8.4-17.4 9 9 0 0 0 8.4 17.4Z" fill="url(#gMarkT)"/><circle cx="24.5" cy="7.5" r="1.3" fill="#E9C87F"/><circle cx="27" cy="12" r="0.9" fill="#7FE3C4"/><defs><linearGradient id="gMarkT" x1="6" y1="4" x2="24" y2="26" gradientUnits="userSpaceOnUse"><stop stop-color="#F4E0AE"/><stop offset="1" stop-color="#D9B166"/></linearGradient></defs></svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-ko">얼리 던</span>
+        <span class="brand-en">EARLY DAWN</span>
+      </span>
+    </a>
+    <span class="t-header-tag">Test Center</span>
+    <div class="t-header-right">
+      <a class="btn btn-ghost btn-sm" href="/">얼리 던 홈</a>
+      <a class="btn btn-primary btn-sm" href="/#booking">바로 신청해 보기</a>
+    </div>
+  </div>
+</header>
+
+<main class="t-main">
+  <div class="t-wrap">
+
+    <section class="t-hero">
+      <p class="eyebrow">TEST CENTER · 로그인 · 기능 테스트</p>
+      <h1>얼리 던 <em>로그인 테스트</em> 센터</h1>
+      <p class="t-lede">
+        아래 <strong>원클릭 테스트 계정</strong>을 누르면 이 브라우저에 체험용 상태(로그인·잔액·등급·신뢰도·신청 내역·파트너 정보)가 세팅되고, 곧바로
+        입주민·파트너 화면으로 넘어갈 수 있습니다. 실제 결제·송금·본인인증은 없으며, 모든 값은 이 브라우저에만 저장됩니다.
+      </p>
+      <div class="t-chips">
+        <span class="t-chip"><i></i>이 브라우저 localStorage에만 저장</span>
+        <span class="t-chip">실제 결제·송금 없음</span>
+        <span class="t-chip">언제든 초기화 가능</span>
+        <span class="t-chip">구글·카카오는 데모 로그인</span>
+      </div>
+    </section>
+
+    <!-- 현재 상태 -->
+    <section class="t-block" aria-labelledby="stateTitle">
+      <div class="t-block-head">
+        <div>
+          <h2 id="stateTitle">지금 이 브라우저의 얼리 던 상태</h2>
+          <p class="t-block-sub">원클릭 카드를 누르거나 직접 로그인하면 아래 값이 바로 바뀝니다. 실제 저장된 값을 읽어 표시합니다.</p>
+        </div>
+        <div class="t-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="refreshState">새로고침</button>
+        </div>
+      </div>
+      <div class="t-card t-card-plain">
+        <div class="t-state-grid" id="stateGrid"></div>
+        <div class="t-state-foot">
+          <p class="t-state-note" id="stateNote"></p>
+          <div class="t-actions">
+            <a class="btn btn-ghost btn-sm" href="/#dashboard">입주민 화면</a>
+            <a class="btn btn-ghost btn-sm" href="/#partner">파트너 화면</a>
+            <a class="btn btn-outline btn-sm" href="/#booking">신청 화면</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. 원클릭 계정 -->
+    <section class="t-block" aria-labelledby="accTitle">
+      <div class="t-block-head">
+        <div>
+          <h2 id="accTitle"><span class="t-num">1</span>원클릭 테스트 계정</h2>
+          <p class="t-block-sub">역할에 맞는 상태를 한 번에 세팅합니다. 이미 만든 내 신청 건은 지워지지 않고 그대로 남습니다.</p>
+        </div>
+      </div>
+
+      <div class="t-grid3">
+        <article class="t-card t-account" data-account="newbie">
+          <div class="t-account-top">
+            <div>
+              <p class="t-account-role">Resident · 신규</p>
+              <h3>신규 입주민</h3>
+            </div>
+            <span class="t-level-badge">Lv.1</span>
+          </div>
+          <p>로그인·신청·<b>잔액 부족 → 충전 모달 자동</b> 흐름을 처음부터 확인합니다. 잔액 0원, XP 0, 저장된 아파트 없이 시작합니다.</p>
+          <div class="t-account-meta">
+            <span>잔액 0원</span>
+            <span>XP 0</span>
+            <span>신뢰도 36.5°</span>
+            <span>샘플 신청 없음</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm btn-block" data-apply="newbie">이 계정으로 로그인</button>
+          <div class="t-applied" data-applied="newbie" hidden></div>
+        </article>
+
+        <article class="t-card t-account" data-account="vip">
+          <div class="t-account-top">
+            <div>
+              <p class="t-account-role">Resident · 단골</p>
+              <h3>단골 VIP 입주민</h3>
+            </div>
+            <span class="t-level-badge">Lv.3</span>
+          </div>
+          <p>새벽 완료 리포트(전/후 사진·체크리스트)·진행중·완료 전 신청 3건이 준비되어 <b>신청 내역·리포트·리뷰·XP 상승</b>을 바로 볼 수 있습니다.</p>
+          <div class="t-account-meta">
+            <span>잔액 150,000원</span>
+            <span>XP 320</span>
+            <span>신뢰도 68.5°</span>
+            <span>서초구 반포자이</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm btn-block" data-apply="vip">이 계정으로 로그인</button>
+          <div class="t-applied" data-applied="vip" hidden></div>
+        </article>
+
+        <article class="t-card t-account" data-account="partner">
+          <div class="t-account-top">
+            <div>
+              <p class="t-account-role">Partner · 전문가</p>
+              <h3>파트너 전문가</h3>
+            </div>
+            <span class="t-level-badge">세차·분리수거</span>
+          </div>
+          <p>서초·송파 배정 콜 2건을 <b>수락 → 새벽 완료 → 정산</b>까지 진행합니다. 정산 계좌 등록과 지급 신청도 여기서 테스트합니다.</p>
+          <div class="t-account-meta">
+            <span>서초구 · 송파구</span>
+            <span>세차 · 분리수거</span>
+            <span>정산 가능 74,800원</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm btn-block" data-apply="partner">이 계정으로 로그인</button>
+          <div class="t-applied" data-applied="partner" hidden></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. 직접 로그인 -->
+    <section class="t-block" aria-labelledby="loginTitle">
+      <div class="t-block-head">
+        <div>
+          <h2 id="loginTitle"><span class="t-num">2</span>직접 로그인</h2>
+          <p class="t-block-sub">이름·이메일로 직접 로그인하거나, 구글·카카오 데모 계정을 골라 로그인해 볼 수 있습니다.</p>
+        </div>
+      </div>
+
+      <div class="t-login">
+        <div class="t-card">
+          <div class="t-tabs" role="tablist" aria-label="로그인 방식">
+            <button type="button" class="t-tab is-active" role="tab" aria-selected="true" data-tab="email">이메일·이름</button>
+            <button type="button" class="t-tab" role="tab" aria-selected="false" data-tab="google">구글 데모</button>
+            <button type="button" class="t-tab" role="tab" aria-selected="false" data-tab="kakao">카카오 데모</button>
+          </div>
+
+          <div class="t-panel" data-panel="email">
+            <div class="t-field-row">
+              <div class="t-field">
+                <label for="loginName">이름 또는 닉네임</label>
+                <input type="text" id="loginName" placeholder="예: 최명재" autocomplete="name" />
+              </div>
+              <div class="t-field">
+                <label for="loginMail">이메일</label>
+                <input type="email" id="loginMail" placeholder="name@example.com" autocomplete="email" inputmode="email" />
+              </div>
+            </div>
+            <p class="t-err" id="loginErr"></p>
+            <button type="button" class="btn btn-primary btn-sm" id="emailLogin">이 계정으로 로그인</button>
+            <p class="t-hint">얼리 던은 체험용 시안이라 비밀번호 없이 <b>이름과 이메일</b>로 로그인합니다. 입력한 값은 이 브라우저에만 저장됩니다.</p>
+          </div>
+
+          <div class="t-panel" data-panel="google" hidden>
+            <div class="t-provider" id="googleAccounts"></div>
+            <p class="t-hint">실제 구글 인증이 아닌 <b>데모 화면</b>입니다. 계정을 누르면 바로 로그인 상태가 되고, 얼리 던 안의 동의 화면 흐름도 그대로 볼 수 있습니다.</p>
+          </div>
+
+          <div class="t-panel" data-panel="kakao" hidden>
+            <div class="t-provider" id="kakaoAccounts"></div>
+            <p class="t-hint">실제 카카오 인증이 아닌 <b>데모 화면</b>입니다. 실서비스에서는 같은 버튼이 카카오 로그인으로 전환됩니다.</p>
+          </div>
+        </div>
+
+        <div class="t-card t-card-plain t-side">
+          <p class="t-account-role">Tip</p>
+          <ul class="t-side-list">
+            <li>직접 로그인은 <b>로그인 정보만</b> 바꿉니다. 잔액·등급·신청 내역까지 세팅하려면 위 원클릭 카드를 쓰세요.</li>
+            <li>로그인 후에는 상단 <b>입주민 / 파트너</b> 전환 버튼으로 역할 화면을 오갈 수 있습니다.</li>
+            <li>새로 신청한 건은 파트너 콜 목록에 즉시 나타납니다.</li>
+            <li>로그아웃은 얼리 던 화면의 내 신청 내역 → 프로필 카드에서 할 수 있습니다.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 시나리오 -->
+    <section class="t-block" aria-labelledby="stepTitle">
+      <div class="t-block-head">
+        <div>
+          <h2 id="stepTitle"><span class="t-num">3</span>7단계 테스트 시나리오</h2>
+          <p class="t-block-sub">순서대로 따라 하면 입주민 신청부터 파트너 정산까지 전 구간을 확인할 수 있습니다. 체크 상태는 이 브라우저에 저장됩니다.</p>
+        </div>
+        <div class="t-progress">
+          <span id="progressText">0 / 7 완료</span>
+          <span class="t-progress-bar" aria-hidden="true"><span id="progressFill"></span></span>
+          <button type="button" class="btn btn-text btn-sm" id="resetChecks">체크 초기화</button>
+        </div>
+      </div>
+      <div class="t-card t-card-plain">
+        <ol class="t-steps" id="stepList"></ol>
+      </div>
+    </section>
+
+    <!-- 4. 데이터 관리 -->
+    <section class="t-block" aria-labelledby="resetTitle">
+      <div class="t-block-head">
+        <div>
+          <h2 id="resetTitle"><span class="t-num">4</span>데이터 관리</h2>
+          <p class="t-block-sub">테스트를 처음 상태로 되돌립니다. 두 버튼 모두 확인 후 실행됩니다.</p>
+        </div>
+      </div>
+      <div class="t-reset">
+        <div class="t-card">
+          <h3>샘플 데이터로 리셋</h3>
+          <p>로그인(최명재)과 얼리 던 기본 상태로 되돌립니다. 잔액·레벨은 초기값이 되고, 얼리 던을 열면 <b>샘플 신청 3건</b>이 다시 만들어집니다.</p>
+          <button type="button" class="btn btn-outline btn-sm" id="resetSample">샘플 데이터로 리셋</button>
+        </div>
+        <div class="t-card">
+          <h3>완전 초기화</h3>
+          <p>로그인·프로필·지갑·레벨·신청 내역·파트너 정보 등 얼리 던 체험 데이터를 <b>전부 삭제</b>합니다. 다음에 열면 로그인부터 다시 시작합니다.</p>
+          <button type="button" class="btn btn-outline btn-sm t-danger" id="resetAll">완전 초기화</button>
+          <details class="t-keys">
+            <summary>초기화되는 저장 키 8개 보기</summary>
+            <p><code>earlydawn.session.v1</code> · <code>earlydawn.profile.v1</code> · <code>earlydawn.orders.v1</code> · <code>earlydawn.seeded.v1</code> · <code>earlydawn.notice.v1</code> · <code>earlydawn.wallet.v1</code> · <code>earlydawn.loyalty.v1</code> · <code>earlydawn.partner.v1</code></p>
+            <p>위 체크리스트 기록은 별도 키에 저장되어 초기화해도 유지됩니다.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <footer class="t-foot">
+      <p>© 2026 얼리 던(EARLY DAWN) · 테스트 센터는 체험용입니다. 실제 예약·결제·송금·본인인증이 이루어지지 않으며, 구글·카카오 로그인은 데모 화면입니다.</p>
+      <p>이 페이지는 검색에 노출되지 않도록 설정되어 있습니다(noindex).</p>
+    </footer>
+  </div>
+</main>
+
+<div class="t-toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 저장 키 (assets/app.js와 동일) ---------- */
+  var KEY = {
+    session: 'earlydawn.session.v1',
+    profile: 'earlydawn.profile.v1',
+    orders: 'earlydawn.orders.v1',
+    seeded: 'earlydawn.seeded.v1',
+    notice: 'earlydawn.notice.v1',
+    wallet: 'earlydawn.wallet.v1',
+    loyalty: 'earlydawn.loyalty.v1',
+    partner: 'earlydawn.partner.v1'
+  };
+  var TEST_KEY = 'earlydawn.test.progress.v1';
+  var ALL_KEYS = [KEY.session, KEY.profile, KEY.orders, KEY.seeded, KEY.notice, KEY.wallet, KEY.loyalty, KEY.partner];
+
+  var LEVELS = [
+    { lv: 1, name: '새벽 입주민', min: 0 },
+    { lv: 2, name: '단골 이웃', min: 100 },
+    { lv: 3, name: '얼리버드 VIP', min: 250 },
+    { lv: 4, name: '새벽 앰버서더', min: 500 }
+  ];
+
+  var FEE_RATE = 0.15;
+
+  /* ---------- 도우미 ---------- */
+  var store = {
+    get: function (k, fallback) {
+      try { var raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) { /* noop */ } }
+  };
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function isoOffset(days) {
+    var d = new Date(); d.setDate(d.getDate() + days);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function isoHoursAgo(h) { return new Date(Date.now() - h * 3600 * 1000).toISOString(); }
+  function won(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
+  function levelOf(xp) {
+    var cur = LEVELS[0];
+    LEVELS.forEach(function (l) { if (xp >= l.min) cur = l; });
+    return cur;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function initialOf(name) { return (name || '?').trim().charAt(0) || '?'; }
+
+  function toast(msg, isError) {
+    var wrap = document.getElementById('toastWrap');
+    var el = document.createElement('div');
+    el.className = 't-toast' + (isError ? ' is-error' : '');
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(function () {
+      el.classList.add('is-out');
+      setTimeout(function () { el.remove(); }, 280);
+    }, 3600);
+  }
+
+  /* ---------- 테스트 상태 읽기 ---------- */
+  function readState() {
+    var session = store.get(KEY.session, null);
+    var wallet = store.get(KEY.wallet, { balance: 0, history: [] });
+    var loyalty = store.get(KEY.loyalty, { xp: 0, rep: 36.5, reviewed: [] });
+    var orderList = store.get(KEY.orders, []);
+    var partner = store.get(KEY.partner, null);
+    var profile = store.get(KEY.profile, null);
+    var counts = { scheduled: 0, progress: 0, done: 0, canceled: 0 };
+    orderList.forEach(function (o) { if (counts[o.status] != null) counts[o.status] += 1; });
+    return {
+      session: session,
+      profile: profile,
+      wallet: wallet || { balance: 0, history: [] },
+      loyalty: loyalty || { xp: 0, rep: 36.5, reviewed: [] },
+      orders: orderList || [],
+      partner: partner,
+      counts: counts,
+      level: levelOf((loyalty && loyalty.xp) || 0)
+    };
+  }
+
+  /* ---------- 상태 카드 ---------- */
+  function renderState() {
+    var s = readState();
+    var grid = document.getElementById('stateGrid');
+    var note = document.getElementById('stateNote');
+    var role = s.session ? (s.partner ? '입주민 + 파트너' : '입주민') : '—';
+    var loginText = s.session ? (s.session.name || '사용자') : '로그인 안 됨';
+    var mailText = s.session && s.session.mail ? s.session.mail : '—';
+    var provider = s.session && s.session.provider ? (s.session.provider === 'google' ? 'Google 데모' : s.session.provider === 'kakao' ? '카카오 데모' : '이메일') : '—';
+
+    grid.innerHTML =
+      '<div class="t-stat"><span>로그인</span><strong class="' + (s.session ? 'is-gold' : '') + '">' + esc(loginText) + '</strong>' +
+        '<span style="margin-top:.2rem;font-size:.72rem">' + esc(mailText) + ' · ' + esc(provider) + '</span></div>' +
+      '<div class="t-stat"><span>역할</span><strong>' + esc(role) + '</strong>' +
+        '<span style="margin-top:.2rem;font-size:.72rem">' + (s.partner ? esc((s.partner.districts || []).join(' · ')) : '파트너 미등록') + '</span></div>' +
+      '<div class="t-stat"><span>얼리 던 페이 잔액</span><strong class="is-gold">' + won(s.wallet.balance) + '</strong>' +
+        '<span style="margin-top:.2rem;font-size:.72rem">신청 ' + s.orders.length + '건</span></div>' +
+      '<div class="t-stat"><span>등급 · 신뢰도</span><strong>' + ('Lv.' + s.level.lv + ' ' + s.level.name) + '</strong>' +
+        '<span style="margin-top:.2rem;font-size:.72rem">' + s.loyalty.xp + ' XP · 신뢰도 ' + Number(s.loyalty.rep).toFixed(1) + '°</span></div>';
+
+    var bits = [];
+    bits.push('완료 전 ' + s.counts.scheduled + ' · 진행중 ' + s.counts.progress + ' · 새벽 완료 ' + s.counts.done);
+    if (s.partner) {
+      var pw = s.partner.wallet || { available: 0, earned: 0 };
+      bits.push('파트너 ' + esc(s.partner.name || '') + ' · 정산 가능 ' + won(pw.available));
+    }
+    if (s.profile && (s.profile.district || s.profile.complex)) {
+      bits.push('저장된 아파트 ' + esc([s.profile.district, s.profile.complex, [s.profile.dong, s.profile.ho].filter(Boolean).join(' ')].filter(Boolean).join(' · ')));
+    } else {
+      bits.push('저장된 아파트 없음');
+    }
+    note.innerHTML = bits.join(' &nbsp;|&nbsp; ');
+
+    renderApplied(s);
+  }
+
+  /* ---------- 원클릭 계정 카드의 "적용됨" 영역 ---------- */
+  function renderApplied(s) {
+    var last = getProgress().last || '';
+    ['newbie', 'vip', 'partner'].forEach(function (id) {
+      var card = document.querySelector('[data-account="' + id + '"]');
+      var box = document.querySelector('[data-applied="' + id + '"]');
+      if (!card || !box) return;
+      var on = last === id && s.session;
+      card.classList.toggle('is-active', on);
+      box.hidden = !on;
+      if (!on) { box.innerHTML = ''; return; }
+      var role = s.partner ? '입주민 + 파트너' : '입주민';
+      var primary = (id === 'partner' || s.partner)
+        ? '<a class="btn btn-primary btn-sm" href="/#partner">파트너 화면 열기</a><a class="btn btn-ghost btn-sm" href="/#dashboard">입주민 화면</a>'
+        : '<a class="btn btn-primary btn-sm" href="/#dashboard">입주민 화면 열기</a><a class="btn btn-ghost btn-sm" href="/#partner">파트너 화면</a>';
+      box.innerHTML =
+        '<p class="t-applied-label">지금 로그인된 상태</p>' +
+        '<dl class="t-applied-dl">' +
+          '<div><dt>이름</dt><dd>' + esc(s.session.name || '사용자') + '</dd></div>' +
+          '<div><dt>역할</dt><dd>' + esc(role) + '</dd></div>' +
+          '<div><dt>잔액</dt><dd>' + won(s.wallet.balance) + '</dd></div>' +
+          '<div><dt>등급</dt><dd>Lv.' + s.level.lv + ' ' + esc(s.level.name) + '</dd></div>' +
+          '<div><dt>신뢰도</dt><dd>' + Number(s.loyalty.rep).toFixed(1) + '°</dd></div>' +
+          '<div><dt>신청 내역</dt><dd>' + s.orders.length + '건</dd></div>' +
+        '</dl>' +
+        '<div class="t-actions">' + primary + '<a class="btn btn-outline btn-sm" href="/#booking">신청 화면</a></div>';
+    });
+  }
+
+  /* ---------- 계정 데이터 ---------- */
+  function washLines(extra) {
+    var lines = [{ label: '세단 외부 세차', amount: 39000 }];
+    if (extra) lines = lines.concat(extra);
+    return lines;
+  }
+  function sumLines(lines) { return lines.reduce(function (a, b) { return a + b.amount; }, 0); }
+
+  function buildNewbie() {
+    return {
+      session: { name: '신규 입주민', mail: 'newbie@earlydawn.test', provider: 'email', signedInAt: new Date().toISOString() },
+      profile: null,
+      wallet: { balance: 0, history: [] },
+      loyalty: { xp: 0, rep: 36.5, reviewed: [] },
+      orders: [],
+      partner: null
+    };
+  }
+
+  function buildVip() {
+    var yesterday = isoOffset(-1);
+    var today = isoOffset(0);
+    var doneLines = washLines([{ label: '내부 청소', amount: 20000 }, { label: '유리 발수 코팅', amount: 29000 }]);
+    var done = {
+      id: 'test_vip_done', no: 'ED-' + yesterday.replace(/-/g, '') + '-0142', service: 'wash', status: 'done', sample: true,
+      createdAt: isoHoursAgo(36), date: yesterday, slot: '05:00',
+      place: { district: '서초구', complex: '반포자이', dong: '108동', ho: '1203호', parkSpot: '지하 2층 B2-17 기둥 앞', doorSpot: '', accessNote: '공동현관 비밀번호 1234# · 지하주차장 2번 게이트', phone: '010-4059-1234' },
+      options: { vehicle: '세단', plate: '12가3456', interior: true, sanitize: false, coating: true, wheel: false },
+      optionSummary: '세단 · 12가3456 / 내부 청소 / 유리 발수 코팅',
+      lines: doneLines, total: sumLines(doneLines),
+      memo: '조수석 문에 작은 흠집이 있어요.', paid: true, paidWith: '얼리 던 페이', review: null,
+      partnerId: 'sample_partner', partnerName: '김도현 파트너',
+      report: {
+        completedAt: yesterday + 'T05:12:00', worker: '새벽 3팀 · 김도현',
+        photos: [{ src: 'assets/report-before.jpg', label: 'BEFORE · 04:12' }, { src: 'assets/report-after.jpg', label: 'AFTER · 05:09' }],
+        checklist: ['고압수 예비 세척 및 휠 클리닝', '외부 손세차 · 유리 클리닝', '실내 진공 · 대시보드 정리', '유리 발수 코팅', '주차 위치 원상 복구 · 출입문 잠금 확인'],
+        note: '조수석 문 흠집은 세차 전 사진에 함께 남겨 두었습니다. 이상 없이 완료했습니다.'
+      }
+    };
+    var trashLines = [
+      { label: '기본 수거 (봉투 2개까지)', amount: 9900 },
+      { label: '추가 봉투 2개', amount: 3000 },
+      { label: '전용 수거백 제공', amount: 3000 },
+      { label: '음식물 전용 봉투', amount: 1000 }
+    ];
+    var progress = {
+      id: 'test_vip_progress', no: 'ED-' + today.replace(/-/g, '') + '-0231', service: 'trash', status: 'progress', sample: true,
+      createdAt: isoHoursAgo(5), date: today, slot: '02:30',
+      place: { district: '송파구', complex: '잠실 엘스', dong: '105동', ho: '802호', parkSpot: '', doorSpot: '현관 앞 우측, 택배함 옆', accessNote: '공동현관 자유 출입 (카드 태그)', phone: '010-4059-1234' },
+      options: { types: ['일반 쓰레기', '음식물', '재활용 · 플라스틱·비닐'], extraBags: 2, sack: true, foodBag: true },
+      optionSummary: '일반 쓰레기, 음식물, 재활용 · 플라스틱·비닐 / 추가 봉투 2개 / 전용 수거백 / 음식물 봉투',
+      lines: trashLines, total: sumLines(trashLines),
+      memo: '', paid: true, paidWith: '얼리 던 페이', review: null, partnerId: null, partnerName: null
+    };
+    var errandLines = [{ label: '우유·빵 문 앞 배치', amount: 6000 }, { label: '세탁물 수거·새벽 배송', amount: 12000 }];
+    var scheduled = {
+      id: 'test_vip_scheduled', no: 'ED-' + today.replace(/-/g, '') + '-0018', service: 'errand', status: 'scheduled', sample: true,
+      createdAt: isoHoursAgo(2), date: today, slot: '05:00',
+      place: { district: '용산구', complex: '이촌 한가람', dong: '201동', ho: '1502호', parkSpot: '', doorSpot: '현관 앞', accessNote: '경비실 사전 등록 완료', phone: '010-4059-1234' },
+      options: { items: ['breakfast', 'laundry'], custom: '' },
+      optionSummary: '우유·빵 문 앞 배치 / 세탁물 수거·새벽 배송',
+      lines: errandLines, total: sumLines(errandLines),
+      memo: '우유는 저지방으로 부탁드려요.', paid: true, paidWith: '얼리 던 페이', review: null, partnerId: null, partnerName: null
+    };
+    return {
+      session: { name: '최명재', mail: 'cmj6517@gmail.com', provider: 'email', signedInAt: new Date().toISOString() },
+      profile: { district: '서초구', complex: '반포자이', dong: '108동', ho: '1203호', parkSpot: '지하 2층 B2-17 기둥 앞', accessNote: '공동현관 비밀번호 1234# · 지하주차장 2번 게이트' },
+      wallet: {
+        balance: 150000,
+        history: [
+          { type: 'pay', amount: 56000, at: isoHoursAgo(20), label: '야간 방문 세차' },
+          { type: 'charge', amount: 80000, bonus: 2400, at: isoHoursAgo(120) },
+          { type: 'charge', amount: 120000, bonus: 3600, at: isoHoursAgo(300) }
+        ]
+      },
+      loyalty: { xp: 320, rep: 68.5, reviewed: [] },
+      orders: [scheduled, progress, done],
+      partner: null
+    };
+  }
+
+  function buildPartner() {
+    var yesterday = isoOffset(-1);
+    var today = isoOffset(0);
+    var doneLines = washLines([{ label: '내부 청소', amount: 20000 }, { label: '유리 발수 코팅', amount: 29000 }]);
+    var doneTotal = sumLines(doneLines);
+    var fee = Math.round(doneTotal * FEE_RATE);
+    var net = doneTotal - fee;
+
+    var done = {
+      id: 'test_p_done', no: 'ED-' + yesterday.replace(/-/g, '') + '-0093', service: 'wash', status: 'done', sample: true,
+      createdAt: isoHoursAgo(30), date: yesterday, slot: '04:30',
+      place: { district: '서초구', complex: '반포자이', dong: '108동', ho: '1203호', parkSpot: '지하 2층 B2-17 기둥 앞', doorSpot: '', accessNote: '공동현관 비밀번호 1234#', phone: '010-4059-1234' },
+      options: { vehicle: '세단', plate: '12가3456', interior: true, sanitize: false, coating: true, wheel: false },
+      optionSummary: '세단 · 12가3456 / 내부 청소 / 유리 발수 코팅',
+      lines: doneLines, total: doneTotal,
+      memo: '조수석 문에 작은 흠집이 있어요.', paid: true, paidWith: '얼리 던 페이',
+      review: { rating: 5, tags: ['정시 완료', '꼼꼼해요'], text: '새벽에 조용히 끝나 있어서 좋았어요.', at: isoHoursAgo(26) },
+      partnerId: 'me', partnerName: '김도현 파트너', completedAt: isoHoursAgo(28),
+      report: {
+        completedAt: yesterday + 'T04:52:00', worker: '김도현 파트너',
+        photos: [{ src: 'assets/report-before.jpg', label: 'BEFORE' }, { src: 'assets/report-after.jpg', label: 'AFTER' }],
+        checklist: ['고압수 예비 세척 · 휠 클리닝', '외부 손세차 · 유리 클리닝', '실내 진공 · 정리', '주차 위치 원상 복구'],
+        note: '요청하신 항목 모두 완료했습니다. 이상 있으면 말씀해 주세요.'
+      }
+    };
+
+    var callWashLines = washLines([{ label: '내부 청소', amount: 20000 }]);
+    var callWash = {
+      id: 'test_p_call_wash', no: 'ED-' + today.replace(/-/g, '') + '-0307', service: 'wash', status: 'scheduled', sample: true,
+      createdAt: isoHoursAgo(3), date: today, slot: '03:00',
+      place: { district: '서초구', complex: '반포 래미안원베일리', dong: '102동', ho: '801호', parkSpot: '지하 1층 A-12 기둥 앞', doorSpot: '', accessNote: '지하주차장 1번 게이트, 경비실 방문 차량 등록 완료', phone: '010-2222-3333' },
+      options: { vehicle: '세단', plate: '34나7890', interior: true, sanitize: false, coating: false, wheel: false },
+      optionSummary: '세단 · 34나7890 / 내부 청소',
+      lines: callWashLines, total: sumLines(callWashLines),
+      memo: '세차 후 실내 매트는 말려서 트렁크에 넣어 주세요.', paid: true, paidWith: '얼리 던 페이', review: null, partnerId: null, partnerName: null
+    };
+
+    var callTrashLines = [
+      { label: '기본 수거 (봉투 2개까지)', amount: 9900 },
+      { label: '추가 봉투 2개', amount: 3000 },
+      { label: '음식물 전용 봉투', amount: 1000 }
+    ];
+    var callTrash = {
+      id: 'test_p_call_trash', no: 'ED-' + today.replace(/-/g, '') + '-0311', service: 'trash', status: 'scheduled', sample: true,
+      createdAt: isoHoursAgo(1), date: today, slot: '02:30',
+      place: { district: '송파구', complex: '잠실 엘스', dong: '105동', ho: '802호', parkSpot: '', doorSpot: '현관 앞 우측, 택배함 옆', accessNote: '공동현관 자유 출입 (카드 태그)', phone: '010-4444-5555' },
+      options: { types: ['일반 쓰레기', '음식물'], extraBags: 2, sack: false, foodBag: true },
+      optionSummary: '일반 쓰레기, 음식물 / 추가 봉투 2개 / 음식물 봉투',
+      lines: callTrashLines, total: sumLines(callTrashLines),
+      memo: '', paid: true, paidWith: '얼리 던 페이', review: null, partnerId: null, partnerName: null
+    };
+
+    var partner = {
+      id: 'me',
+      registeredAt: isoHoursAgo(400),
+      name: '김도현',
+      phone: '010-3333-7777',
+      districts: ['서초구', '송파구'],
+      fields: ['wash', 'trash'],
+      hours: '22:00–06:00',
+      gear: ['승용차', '세차 장비'],
+      intro: '지하주차장 세차 3년, 반포·잠실 일대 활동 가능합니다.',
+      bank: '',
+      account: '',
+      wallet: {
+        earned: net, fee: fee, available: net, paid: 0,
+        settlements: [{ at: isoHoursAgo(28), orderNo: done.no, gross: doneTotal, fee: fee, net: net }],
+        payouts: []
+      },
+      rating: { count: 1, sum: 5 }
+    };
+
+    return {
+      session: { name: '김도현', mail: 'dohyun.kim@gmail.com', provider: 'google', signedInAt: new Date().toISOString() },
+      profile: { district: '서초구', complex: '반포자이', dong: '108동', ho: '1203호', parkSpot: '지하 2층 B2-17 기둥 앞', accessNote: '' },
+      wallet: { balance: 48000, history: [{ type: 'charge', amount: 50000, bonus: 1500, at: isoHoursAgo(70) }, { type: 'pay', amount: 3500, at: isoHoursAgo(40), label: '문 앞 쓰레기 수거' }] },
+      loyalty: { xp: 140, rep: 52.0, reviewed: [] },
+      orders: [callTrash, callWash, done],
+      partner: partner
+    };
+  }
+
+  function buildAccount(id) {
+    if (id === 'vip') return buildVip();
+    if (id === 'partner') return buildPartner();
+    return buildNewbie();
+  }
+
+  /* ---------- 적용 ---------- */
+  function applyAccount(id) {
+    var data = buildAccount(id);
+    var ok = store.set(KEY.session, data.session);
+    if (!ok) { toast('브라우저 저장소를 쓸 수 없습니다. 시크릿 모드라면 일반 창에서 다시 시도해 주세요.', true); return; }
+
+    if (data.profile) store.set(KEY.profile, data.profile); else store.del(KEY.profile);
+    store.set(KEY.wallet, data.wallet);
+    store.set(KEY.loyalty, data.loyalty);
+    if (data.partner) store.set(KEY.partner, data.partner); else store.del(KEY.partner);
+    store.set(KEY.seeded, true);
+
+    // 이전 테스트/샘플 신청만 교체하고, 직접 만든 신청은 보존
+    var kept = (store.get(KEY.orders, []) || []).filter(function (o) {
+      return !/^(test_|ord_sample_)/.test(String(o && o.id));
+    });
+    store.set(KEY.orders, data.orders.concat(kept));
+
+    var progress = getProgress();
+    progress.last = id;
+    setProgress(progress);
+
+    renderState();
+    var label = id === 'vip' ? '단골 VIP 입주민' : id === 'partner' ? '파트너 전문가' : '신규 입주민';
+    toast(label + ' 계정으로 로그인했습니다. 오른쪽 버튼으로 화면을 열어 보세요.');
+  }
+
+  /* ---------- 직접 로그인 ---------- */
+  var DEMO = {
+    google: [{ name: '최명재', mail: 'cmj6517@gmail.com' }, { name: '김도현', mail: 'dohyun.kim@gmail.com' }],
+    kakao: [{ name: '최명재', mail: 'mj.choi@kakao.com' }, { name: '이지우', mail: 'jiwoo.lee@kakao.com' }]
+  };
+
+  function setSession(user) {
+    var ok = store.set(KEY.session, {
+      name: user.name, mail: user.mail, provider: user.provider, signedInAt: new Date().toISOString()
+    });
+    if (!ok) { toast('브라우저 저장소를 쓸 수 없습니다.', true); return; }
+    var progress = getProgress();
+    progress.last = '';
+    setProgress(progress);
+    renderState();
+    toast(user.name + ' 님으로 로그인했습니다. 얼리 던 화면에서 이어서 확인해 보세요.');
+  }
+
+  function renderProviders() {
+    ['google', 'kakao'].forEach(function (p) {
+      var box = document.getElementById(p === 'google' ? 'googleAccounts' : 'kakaoAccounts');
+      box.innerHTML = DEMO[p].map(function (acc) {
+        return '<button type="button" class="t-acc-btn" data-provider="' + p + '" data-name="' + esc(acc.name) + '" data-mail="' + esc(acc.mail) + '">' +
+          '<span class="t-avatar">' + esc(initialOf(acc.name)) + '</span>' +
+          '<span class="t-acc-info"><span class="t-acc-name">' + esc(acc.name) + '</span>' +
+          '<span class="t-acc-mail">' + esc(acc.mail) + '</span></span></button>';
+      }).join('');
+    });
+  }
+
+  /* ---------- 체크리스트 ---------- */
+  var STEPS = [
+    {
+      n: 1, title: '로그인', account: '아무 계정',
+      desc: '위 원클릭 카드나 직접 로그인으로 세션을 만듭니다. 맨 위 <b>지금 상태</b> 카드에 이름·등급·잔액이 뜨면 성공입니다.',
+      links: [{ label: '입주민 화면', href: '/#dashboard' }]
+    },
+    {
+      n: 2, title: '서비스 신청 & 잔액 부족 자동 충전', account: '신규 입주민 권장',
+      desc: '<b>신규 입주민</b>으로 로그인한 뒤 밤사이 맡기기 → 4단계 입력 → 신청 완료하기. 잔액이 0원이라 <b>충전 모달이 자동으로 열리고</b>, 충전하면 신청이 그대로 이어집니다.',
+      links: [{ label: '신청 화면 열기', href: '/#booking', primary: true }, { label: '서비스 안내', href: '/#services' }]
+    },
+    {
+      n: 3, title: '내 신청 내역 & 새벽 전/후 리포트', account: '단골 VIP 권장',
+      desc: '내 신청 내역에서 <b>완료 전 / 진행중 / 새벽 완료</b> 탭을 오가고, 완료 건의 <b>새벽 리포트 보기</b>에서 전/후 사진·체크리스트·타임라인·요금 상세를 확인합니다.',
+      links: [{ label: '내 신청 내역', href: '/#dashboard', primary: true }]
+    },
+    {
+      n: 4, title: '리뷰 작성 & XP·신뢰도 상승', account: '단골 VIP 권장',
+      desc: '완료된 신청에서 <b>리뷰 남기기 +20 XP</b>를 눌러 별점·태그·한 줄 리뷰를 남기면 XP +20, 신뢰도 +3이 오르고 파트너 평판에도 반영됩니다.',
+      links: [{ label: '리뷰 남길 신청 보기', href: '/#dashboard', primary: true }]
+    },
+    {
+      n: 5, title: '파트너 모드 전환 & 콜 수락/완료', account: '파트너 전문가 권장',
+      desc: '상단 <b>파트너</b> 전환 또는 파트너 화면에서 배정 콜을 <b>요청 수락</b> → <b>새벽 완료 처리</b>. 완료하면 고객 리포트가 생성되고 정산이 적립됩니다.',
+      links: [{ label: '파트너 화면', href: '/#partner', primary: true }]
+    },
+    {
+      n: 6, title: '파트너 정산 계좌 등록 & 지급 신청', account: '파트너 전문가 권장',
+      desc: '콜 대시보드 오른쪽 <b>정산 지갑</b>에서 은행·계좌번호를 등록하고 <b>지급 신청</b>. 정산 대기 내역이 생기고 <b>체험: 지급 완료</b>로 마무리까지 확인합니다.',
+      links: [{ label: '정산 지갑', href: '/#partner', primary: true }]
+    },
+    {
+      n: 7, title: '입주민 화면에서 완료·평점 반영 확인', account: '입주민 모드',
+      desc: '입주민 모드로 돌아와 새벽 완료 탭에서 방금 완료한 건과 리포트를 확인하고, 리뷰를 남긴 뒤 파트너 화면의 <b>평점·완료율</b>이 바뀌는지 봅니다.',
+      links: [{ label: '입주민 화면', href: '/#dashboard', primary: true }, { label: '파트너 평점', href: '/#partner' }]
+    }
+  ];
+
+  function getProgress() {
+    var p = store.get(TEST_KEY, null);
+    if (!p || typeof p !== 'object') p = {};
+    if (!p.done || typeof p.done !== 'object') p.done = {};
+    return p;
+  }
+  function setProgress(p) { store.set(TEST_KEY, p); }
+
+  function renderSteps() {
+    var p = getProgress();
+    var list = document.getElementById('stepList');
+    list.innerHTML = STEPS.map(function (s) {
+      var done = !!p.done[s.n];
+      var links = s.links.map(function (l) {
+        return '<a href="' + l.href + '"' + (l.primary ? ' class="t-recommend"' : '') + '>' + esc(l.label) + ' →</a>';
+      }).join('');
+      return '<li class="t-step' + (done ? ' is-done' : '') + '" data-step="' + s.n + '">' +
+        '<span class="t-step-num">' + (done ? '✓' : s.n) + '</span>' +
+        '<div class="t-step-body">' +
+          '<p class="t-step-title">' + esc(s.title) + ' <span style="font-size:.76rem;color:var(--muted-2);font-weight:400">· ' + esc(s.account) + '</span></p>' +
+          '<p class="t-step-desc">' + s.desc + '</p>' +
+          '<div class="t-step-links">' + links + '</div>' +
+        '</div>' +
+        '<label class="t-check"><input type="checkbox" data-check="' + s.n + '"' + (done ? ' checked' : '') + ' /><span>테스트 완료</span></label>' +
+      '</li>';
+    }).join('');
+    updateProgressText();
+  }
+
+  function updateProgressText() {
+    var p = getProgress();
+    var total = STEPS.length;
+    var count = STEPS.filter(function (s) { return !!p.done[s.n]; }).length;
+    document.getElementById('progressText').textContent = count + ' / ' + total + ' 완료';
+    document.getElementById('progressFill').style.width = Math.round((count / total) * 100) + '%';
+  }
+
+  /* ---------- 초기화 ---------- */
+  function resetSample() {
+    if (!window.confirm('샘플 데이터 상태로 되돌릴까요?\n\n로그인은 최명재 님으로 되고, 잔액·레벨·신청 내역은 초기값이 됩니다. 얼리 던을 열면 샘플 신청 3건이 다시 만들어집니다. 아이디로 직접 만든 신청 건은 지워집니다.')) return;
+    store.set(KEY.session, { name: '최명재', mail: 'cmj6517@gmail.com', provider: 'google', signedInAt: new Date().toISOString() });
+    store.del(KEY.profile);
+    store.set(KEY.wallet, { balance: 0, history: [] });
+    store.set(KEY.loyalty, { xp: 0, rep: 36.5, reviewed: [] });
+    store.set(KEY.orders, []);
+    store.del(KEY.partner);
+    store.set(KEY.seeded, false);
+    var progress = getProgress();
+    progress.last = '';
+    setProgress(progress);
+    renderState();
+    toast('샘플 데이터 상태로 되돌렸습니다. 얼리 던을 열면 샘플 신청 3건이 다시 생성됩니다.');
+  }
+
+  function resetAll() {
+    if (!window.confirm('얼리 던 체험 데이터를 전부 삭제할까요?\n\n로그인·프로필·지갑·레벨·신청 내역·파트너 정보가 모두 지워집니다. (체크리스트 기록은 유지)')) return;
+    ALL_KEYS.forEach(function (k) { store.del(k); });
+    var progress = getProgress();
+    progress.last = '';
+    setProgress(progress);
+    renderState();
+    toast('모든 체험 데이터를 지웠습니다. 로그인부터 다시 시작할 수 있습니다.');
+  }
+
+  /* ---------- 이벤트 ---------- */
+  function wire() {
+    document.getElementById('refreshState').addEventListener('click', function () {
+      renderState();
+      toast('저장된 상태를 다시 읽었습니다.');
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-apply]'), function (btn) {
+      btn.addEventListener('click', function () { applyAccount(btn.getAttribute('data-apply')); });
+    });
+
+    // 탭
+    Array.prototype.forEach.call(document.querySelectorAll('.t-tab'), function (tab) {
+      tab.addEventListener('click', function () {
+        var key = tab.getAttribute('data-tab');
+        Array.prototype.forEach.call(document.querySelectorAll('.t-tab'), function (t) {
+          var on = t === tab;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('.t-panel'), function (p) {
+          p.hidden = p.getAttribute('data-panel') !== key;
+        });
+      });
+    });
+
+    // 이메일 로그인
+    document.getElementById('emailLogin').addEventListener('click', function () {
+      var name = document.getElementById('loginName').value.trim();
+      var mail = document.getElementById('loginMail').value.trim();
+      var err = document.getElementById('loginErr');
+      if (!name) { err.textContent = '이름을 입력해 주세요.'; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { err.textContent = '이메일 형식을 확인해 주세요.'; return; }
+      err.textContent = '';
+      setSession({ name: name, mail: mail, provider: 'email' });
+    });
+    document.getElementById('loginMail').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('emailLogin').click(); }
+    });
+
+    // 데모 제공자 계정
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.t-acc-btn[data-provider]') : null;
+      if (!btn) return;
+      setSession({
+        name: btn.getAttribute('data-name'),
+        mail: btn.getAttribute('data-mail'),
+        provider: btn.getAttribute('data-provider')
+      });
+    });
+
+    // 체크리스트
+    document.getElementById('stepList').addEventListener('change', function (e) {
+      var box = e.target.closest('input[data-check]');
+      if (!box) return;
+      var n = Number(box.getAttribute('data-check'));
+      var progress = getProgress();
+      if (box.checked) progress.done[n] = true; else delete progress.done[n];
+      setProgress(progress);
+      var li = box.closest('.t-step');
+      if (li) {
+        li.classList.toggle('is-done', box.checked);
+        var num = li.querySelector('.t-step-num');
+        if (num) num.textContent = box.checked ? '✓' : String(n);
+      }
+      updateProgressText();
+    });
+
+    document.getElementById('resetChecks').addEventListener('click', function () {
+      var progress = getProgress();
+      progress.done = {};
+      setProgress(progress);
+      renderSteps();
+      toast('체크리스트를 초기화했습니다.');
+    });
+
+    document.getElementById('resetSample').addEventListener('click', resetSample);
+    document.getElementById('resetAll').addEventListener('click', resetAll);
+
+    window.addEventListener('pageshow', function () { renderState(); });
+    window.addEventListener('storage', function (e) {
+      if (e.key && e.key.indexOf('earlydawn.') === 0) renderState();
+    });
+  }
+
+  function init() {
+    renderProviders();
+    renderState();
+    renderSteps();
+    wire();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

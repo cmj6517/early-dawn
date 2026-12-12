@@ -185,6 +185,15 @@ li { list-style: none; }
   padding: 0.2rem 0.4rem;
 }
 .notice-bar.is-hidden { display: none; }
+.notice-link {
+  color: var(--gold-2);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  white-space: normal;
+}
+.notice-link:hover { color: #FFF3D6; }
 
 /* ---------- header ---------- */
 .site-header {

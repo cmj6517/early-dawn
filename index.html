@@ -1113,6 +1113,14 @@
 
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
+<script>
+  window.addEventListener('error', function (e) {
+    document.title = 'JSERR: ' + e.message + ' @' + (e.filename || '') + ':' + e.lineno;
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    document.title = 'JSREJ: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason));
+  });
+</script>
 <script src="assets/app.js"></script>
 </body>
 </html>

@@ -15,7 +15,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="얼리 던" />
-<link rel="stylesheet" href="assets/style.css?v=20261212e" />
+<link rel="stylesheet" href="assets/style.css?v=20261212f" />
+<!-- 도로명 주소 검색: 카카오(다음) 우편번호 서비스 — API 키 불필요 -->
+<link rel="preconnect" href="https://t1.daumcdn.net" crossorigin />
+<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
 </head>
 <body>
 
@@ -289,6 +292,26 @@
           <div class="wizard-panel" data-step="2">
             <h3 class="panel-title">어디로 갈까요?</h3>
             <p class="panel-hint" id="profileHint" hidden>저장된 아파트 정보를 불러왔습니다. 필요하면 수정하세요.</p>
+            <div class="addr-block" id="addrBlock">
+              <div class="addr-head">
+                <span class="addr-label">도로명 주소 <span class="req">권장</span></span>
+                <button type="button" class="btn btn-outline btn-sm" id="addrSearchBtn">
+                  <span aria-hidden="true">⌕</span> 도로명 주소 검색
+                </button>
+              </div>
+              <div class="addr-picked" id="addrPicked" hidden>
+                <div class="addr-picked-main">
+                  <p class="addr-road" id="addrRoad"></p>
+                  <p class="addr-jibun" id="addrJibun" hidden></p>
+                  <div class="addr-tags" id="addrTags"></div>
+                </div>
+                <button type="button" class="addr-clear" id="addrClearBtn" aria-label="선택한 주소 지우기">지우기</button>
+              </div>
+              <p class="addr-empty" id="addrEmpty">주소를 검색하면 자치구와 아파트·건물명이 자동으로 채워집니다. 아래에서 직접 입력해도 됩니다.</p>
+              <p class="addr-warn" id="addrWarn" hidden>현재 서울특별시 아파트만 지원합니다. 테스트로는 그대로 진행할 수 있습니다.</p>
+              <p class="field-hint">카카오(다음) 우편번호 서비스에서 실제 도로명 주소를 불러옵니다.</p>
+            </div>
+
             <div class="field-grid">
               <div class="field">
                 <label for="district">자치구 <span class="req">필수</span></label>
@@ -299,8 +322,7 @@
               </div>
               <div class="field">
                 <label for="complex">아파트 단지 <span class="req">필수</span></label>
-                <input type="text" id="complex" name="complex" placeholder="단지명 검색 또는 직접 입력" autocomplete="off" />
-                <div class="suggest" id="complexSuggest" hidden></div>
+                <input type="text" id="complex" name="complex" placeholder="예: 반포자이 (직접 입력 가능)" autocomplete="off" />
                 <p class="field-error" data-error-for="complex"></p>
               </div>
               <div class="field field-half">
@@ -376,6 +398,7 @@
         <p class="summary-label">신청 요약</p>
         <h3 class="summary-service" id="summaryService">야간 방문 세차</h3>
         <p class="summary-place" id="summaryPlace">위치를 입력해 주세요</p>
+        <p class="summary-road" id="summaryRoad" hidden></p>
         <p class="summary-when" id="summaryWhen">시간을 선택해 주세요</p>
         <div class="summary-lines" id="summaryLines"></div>
         <div class="summary-total">
@@ -636,11 +659,19 @@
         <div class="profile-body" id="profileBody">
           <p class="profile-label">저장된 아파트</p>
           <p class="profile-place" id="profilePlace">아직 저장된 아파트 정보가 없습니다.</p>
+          <p class="profile-road" id="profileRoad" hidden></p>
         </div>
         <form class="profile-edit" id="profileEdit" hidden>
           <div class="field">
             <label for="editDistrict">자치구</label>
             <select id="editDistrict"></select>
+          </div>
+          <div class="field">
+            <label for="editRoad">도로명 주소</label>
+            <div class="field-inline">
+              <input type="text" id="editRoad" placeholder="예: 서울 서초구 신반포로 270" autocomplete="off" />
+              <button type="button" class="btn btn-outline btn-sm" id="editAddrSearchBtn">주소 검색</button>
+            </div>
           </div>
           <div class="field">
             <label for="editComplex">단지</label>
@@ -1120,8 +1151,23 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="addrModal" hidden>
+  <div class="modal modal-addr" role="dialog" aria-modal="true" aria-labelledby="addrTitle">
+    <button class="modal-close" data-close-addr aria-label="닫기">&times;</button>
+    <p class="eyebrow">ADDRESS</p>
+    <h2 id="addrTitle">도로명 주소 검색</h2>
+    <p class="modal-sub">서울특별시 아파트·건물의 도로명 주소를 검색해 선택하세요.</p>
+    <div class="addr-embed" id="addrEmbed"></div>
+    <p class="addr-fallback" id="addrFallback" hidden></p>
+    <div class="addr-modal-foot">
+      <p class="field-hint">주소를 선택하면 자치구·도로명 주소·단지명이 자동으로 채워집니다.</p>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-addr>직접 입력할게요</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<script src="assets/app.js?v=20261212d"></script>
+<script src="assets/app.js?v=20261212f"></script>
 </body>
 </html>

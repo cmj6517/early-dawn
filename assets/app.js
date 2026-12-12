@@ -9,33 +9,12 @@
   /* ---------------------------------------------------------
      Data
      --------------------------------------------------------- */
-  const DISTRICTS = {
-    '종로구': ['경희궁자이', '광화문 풍림스페이스본', '평창동 자이', '효자동 삼성'],
-    '중구': ['남산 롯데캐슬', '신당 파라디아', '황학 롯데캐슬베네치아', '약수 하이츠'],
-    '용산구': ['한남 더힐', '용산 센트럴파크 해링턴스퀘어', '이촌 한가람', '효창 파크자이'],
-    '성동구': ['서울숲 리버뷰자이', '왕십리 센트라스', '행당 한진타운', '응봉 대림 e편한세상'],
-    '광진구': ['자양 현대6차', '광장 극동', '구의 현대프라임', '중곡 대원칸타빌'],
-    '동대문구': ['답십리 대림 e편한세상', '청량리 롯데캐슬', '전농 동아', '장안 SK뷰'],
-    '중랑구': ['신내 데시앙', '망우 금호어울림', '묵동 신도브래뉴', '면목 두산'],
-    '성북구': ['길음 래미안', '장위 e편한세상', '정릉 동아', '하월곡 두산위브'],
-    '강북구': ['번동 SK북한산시티', '미아 래미안', '수유 벽산', '번동 한신'],
-    '도봉구': ['창동 주공', '쌍문 한양', '방학 신동아', '도봉 금호어울림'],
-    '노원구': ['상계 주공', '중계 청구', '하계 현대', '공릉 태강'],
-    '은평구': ['불광 북한산래미안', '녹번 힐스테이트', '응암 대림', '진관 e편한세상'],
-    '서대문구': ['남가좌 DMC래미안e편한세상', '북가좌 두산위브', '홍제 현대', '연희 자이'],
-    '마포구': ['아현 래미안푸르지오', '공덕 래미안', '상암 월드컵파크', '성산 시영'],
-    '양천구': ['목동 신시가지', '신정 현대', '신월 금호', '목동 파크자이'],
-    '강서구': ['마곡 엠밸리', '등촌 주공', '가양 강변', '화곡 한빛'],
-    '구로구': ['개봉 대우', '신도림 대림', '고척 한신', '구로 두산'],
-    '금천구': ['시흥 벽산', '독산 롯데캐슬', '시흥 주공', '독산 현대'],
-    '영등포구': ['여의도 시범', '당산 한양', '문래 자이', '신길 리버뷰'],
-    '동작구': ['사당 이수', '흑석 쌍용', '상도 현대', '노량진 신동아'],
-    '관악구': ['봉천 두산', '신림 현대', '봉천 푸르지오', '남현 한신'],
-    '서초구': ['반포자이', '반포 래미안원베일리', '잠원 한신', '양재 청구'],
-    '강남구': ['압구정 현대', '대치 은마', '개포 자이', '도곡 래미안'],
-    '송파구': ['잠실 엘스', '잠실 리센츠', '헬리오시티', '문정 파크하비오'],
-    '강동구': ['고덕 그라시움', '둔촌 현대', '암사 선사', '천호 대우']
-  };
+  /* 서울 25개 자치구 — 도로명 주소 검색 결과의 시군구를 이 목록에 맞춰 자동 선택합니다. */
+  const DISTRICTS = [
+    '종로구', '중구', '용산구', '성동구', '광진구', '동대문구', '중랑구', '성북구', '강북구', '도봉구',
+    '노원구', '은평구', '서대문구', '마포구', '양천구', '강서구', '구로구', '금천구', '영등포구', '동작구',
+    '관악구', '서초구', '강남구', '송파구', '강동구'
+  ];
 
   const WASH_BASE = { '경차': 33000, '세단': 39000, 'SUV': 45000, '수입·대형차': 49000 };
 
@@ -99,6 +78,9 @@
     service: 'wash',
     district: '',
     complex: '',
+    roadAddress: '',
+    jibunAddress: '',
+    roadSeoul: true,
     dong: '',
     ho: '',
     parkSpot: '',
@@ -493,6 +475,11 @@
     $('#summaryPlace').textContent = hasPlace
       ? placeText({ district: state.district, complex: state.complex, dong: state.dong, ho: state.ho })
       : '위치를 입력해 주세요';
+    const roadSummary = $('#summaryRoad');
+    if (roadSummary) {
+      roadSummary.hidden = !state.roadAddress;
+      roadSummary.textContent = state.roadAddress ? '도로명 · ' + state.roadAddress : '';
+    }
     $('#summaryWhen').textContent = state.slot
       ? formatDateKR(state.date) + ' 밤 · ' + state.slot + ' 완료 희망'
       : '시간을 선택해 주세요';
@@ -510,6 +497,7 @@
     if (!p) return;
     if (!state.district && p.district) state.district = p.district;
     if (!state.complex && p.complex) state.complex = p.complex;
+    if (!state.roadAddress && p.roadAddress) state.roadAddress = p.roadAddress;
     if (!state.dong && p.dong) state.dong = p.dong;
     if (!state.ho && p.ho) state.ho = p.ho;
     if (!state.parkSpot && p.parkSpot) state.parkSpot = p.parkSpot;
@@ -532,6 +520,7 @@
     $('#phone').value = state.phone || '';
     $('#workDate').value = state.date || '';
     $('#memo').value = state.memo || '';
+    renderAddressPicked();
     const isWash = state.service === 'wash';
     $('#parkField').hidden = !isWash;
     $('#doorField').hidden = isWash;
@@ -661,6 +650,7 @@
       slot: state.slot,
       place: {
         district: state.district, complex: state.complex, dong: state.dong, ho: state.ho,
+        roadAddress: state.roadAddress, jibunAddress: state.jibunAddress,
         parkSpot: state.parkSpot, doorSpot: state.doorSpot, accessNote: state.accessNote, phone: state.phone
       },
       options: JSON.parse(JSON.stringify(state.opts[state.service])),
@@ -681,6 +671,7 @@
     if (state.saveProfile) {
       profile.set({
         district: state.district, complex: state.complex, dong: state.dong, ho: state.ho,
+        roadAddress: state.roadAddress,
         parkSpot: state.parkSpot, accessNote: state.accessNote
       });
     }
@@ -696,6 +687,7 @@
     $('#successDesc').innerHTML =
       '<strong>' + esc(formatDateKR(order.date)) + ' 밤 · ' + esc(order.slot) + ' 완료 희망</strong><br/>' +
       esc(placeText(order.place)) + '<br/>' +
+      (order.place.roadAddress ? esc(order.place.roadAddress) + '<br/>' : '') +
       SERVICE_NAME[order.service] + ' · ' + won(order.total) + ' 결제 (얼리 던 페이)<br/>' +
       '남은 잔액 ' + won(wallet.get().balance) + (hasSpot ? ' · 위치 안내 감사합니다 (+10 XP)' : '');
     success.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -724,26 +716,182 @@
   function buildDistrictSelect(select, value) {
     if (!select) return;
     select.innerHTML = '<option value="">자치구 선택</option>' +
-      Object.keys(DISTRICTS).map((d) => '<option value="' + d + '"' + (d === value ? ' selected' : '') + '>' + d + '</option>').join('');
+      DISTRICTS.map((d) => '<option value="' + d + '"' + (d === value ? ' selected' : '') + '>' + d + '</option>').join('');
   }
 
-  function showComplexSuggest(query) {
-    const box = $('#complexSuggest');
-    const q = (query || '').trim();
-    let items = [];
-    if (state.district) {
-      items = (DISTRICTS[state.district] || []).map((n) => ({ name: n, district: state.district }));
-    } else {
-      Object.keys(DISTRICTS).forEach((d) => DISTRICTS[d].forEach((n) => items.push({ name: n, district: d })));
-    }
-    if (q) items = items.filter((it) => it.name.indexOf(q) > -1 || it.district.indexOf(q) > -1);
-    items = items.slice(0, 8);
-    box.innerHTML = items.length
-      ? items.map((it) => '<button type="button" data-complex="' + esc(it.name) + '" data-district="' + esc(it.district) + '"><strong>' + esc(it.name) + '</strong> <span style="color:#6F7B96;font-size:.76rem">' + esc(it.district) + '</span></button>').join('')
-      : '<p class="suggest-empty">일치하는 단지를 찾지 못했습니다. 단지명을 직접 입력하셔도 됩니다.</p>';
-    box.hidden = false;
+  /* ---------------------------------------------------------
+     도로명 주소 검색 (카카오·다음 우편번호 서비스 · API 키 불필요)
+     --------------------------------------------------------- */
+  const POSTCODE_SRC = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+  let postcodeLoad = null;
+  let addrContext = 'booking';
+
+  function postcodeReady() {
+    return !!(window.daum && window.daum.Postcode);
   }
-  function hideComplexSuggest() { const box = $('#complexSuggest'); if (box) box.hidden = true; }
+
+  function loadPostcode() {
+    if (postcodeReady()) return Promise.resolve(true);
+    if (postcodeLoad) return postcodeLoad;
+    postcodeLoad = new Promise((resolve) => {
+      let settled = false;
+      const done = (ok) => { if (!settled) { settled = true; resolve(ok); } };
+      const script = document.createElement('script');
+      script.src = POSTCODE_SRC;
+      script.async = true;
+      script.addEventListener('load', () => done(postcodeReady()));
+      script.addEventListener('error', () => done(postcodeReady()));
+      document.head.appendChild(script);
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries += 1;
+        if (postcodeReady()) { clearInterval(timer); done(true); }
+        else if (tries > 40) { clearInterval(timer); done(postcodeReady()); }
+      }, 150);
+    });
+    return postcodeLoad;
+  }
+
+  function openAddressSearch(context) {
+    addrContext = context === 'profile' ? 'profile' : 'booking';
+    const modal = $('#addrModal');
+    const embed = $('#addrEmbed');
+    const fallback = $('#addrFallback');
+    if (!modal || !embed) return;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    if (fallback) { fallback.hidden = true; fallback.textContent = ''; }
+    embed.innerHTML = '<p class="addr-loading">주소 검색을 불러오는 중…</p>';
+
+    loadPostcode().then((ok) => {
+      if (modal.hidden) return;
+      if (!ok || !postcodeReady()) {
+        embed.innerHTML = '';
+        if (fallback) {
+          fallback.hidden = false;
+          fallback.textContent = '주소 검색 서비스를 불러오지 못했습니다. 네트워크 상태를 확인하고 다시 시도하거나, 자치구와 아파트 단지를 직접 입력해 주세요.';
+        }
+        toast('주소 검색을 불러오지 못했습니다. 직접 입력으로 진행해 주세요.', 'error');
+        return;
+      }
+      embed.innerHTML = '';
+      try {
+        new window.daum.Postcode({
+          oncomplete: (data) => applyPostcodeResult(data),
+          onclose: () => closeAddressSearch(),
+          width: '100%',
+          height: '100%',
+          animation: true
+        }).embed(embed);
+      } catch (err) {
+        embed.innerHTML = '';
+        if (fallback) {
+          fallback.hidden = false;
+          fallback.textContent = '주소 검색 창을 열지 못했습니다. 자치구와 아파트 단지를 직접 입력해 주세요.';
+        }
+        toast('주소 검색을 열지 못했습니다. 직접 입력으로 진행해 주세요.', 'error');
+      }
+    });
+  }
+
+  function closeAddressSearch() {
+    const modal = $('#addrModal');
+    if (!modal) return;
+    modal.hidden = true;
+    const embed = $('#addrEmbed');
+    if (embed) embed.innerHTML = '';
+    const otherOpen = ['#orderModal', '#loginModal', '#chargeModal', '#reviewModal'].some((sel) => {
+      const el = $(sel);
+      return el && !el.hidden;
+    });
+    if (!otherOpen) document.body.classList.remove('modal-open');
+  }
+
+  function matchDistrict(sigungu, sido, road) {
+    const hay = [sigungu, sido, road].filter(Boolean).join(' ');
+    return DISTRICTS.filter((d) => hay.indexOf(d) > -1)[0] || '';
+  }
+
+  function pickBuildingName(data) {
+    return String(data.buildingName || '').split(',')[0].trim();
+  }
+
+  function applyPostcodeResult(data) {
+    if (!data) return;
+    const road = String(data.roadAddress || '').trim();
+    const jibun = String(data.jibunAddress || data.autoJibunAddress || '').trim();
+    const address = String(data.address || '').trim();
+    const building = pickBuildingName(data);
+    const gu = matchDistrict(data.sigungu, data.sido, road || address);
+    const isSeoul = /^서울/.test(String(data.sido || '').trim()) || /^서울/.test(road) || /^서울/.test(address);
+    closeAddressSearch();
+
+    if (addrContext === 'profile') {
+      const roadInput = $('#editRoad');
+      if (roadInput) roadInput.value = road || jibun || address;
+      if (gu && $('#editDistrict')) $('#editDistrict').value = gu;
+      if (building && $('#editComplex')) $('#editComplex').value = building;
+      toast(isSeoul
+        ? ((gu ? gu + ' · ' : '') + '도로명 주소를 불러왔습니다.')
+        : '서울특별시 주소가 아닙니다. 현재는 서울 아파트만 지원합니다.', isSeoul ? undefined : 'error');
+      return;
+    }
+
+    state.roadAddress = road || jibun || address;
+    state.jibunAddress = jibun && jibun !== state.roadAddress ? jibun : '';
+    state.roadSeoul = isSeoul;
+    if (gu) { state.district = gu; $('#district').value = gu; }
+    if (building) { state.complex = building; $('#complex').value = building; }
+    clearErrors();
+    renderAddressPicked();
+    updateSummary();
+
+    if (!isSeoul) {
+      toast('현재 서울특별시 아파트만 지원합니다. 서울 주소를 선택해 주세요.', 'error');
+    } else if (!building) {
+      toast('도로명 주소를 채웠습니다. 아파트·건물명을 확인해 주세요.');
+      if ($('#complex')) $('#complex').focus();
+    } else {
+      toast((gu ? gu + ' · ' : '') + building + ' 주소를 채웠습니다.');
+    }
+  }
+
+  function renderAddressPicked() {
+    const box = $('#addrPicked');
+    if (!box) return;
+    const has = !!state.roadAddress;
+    box.hidden = !has;
+    const empty = $('#addrEmpty');
+    if (empty) empty.hidden = has;
+    const warn = $('#addrWarn');
+    if (warn) warn.hidden = !(has && !state.roadSeoul);
+    if (!has) return;
+
+    const roadEl = $('#addrRoad');
+    if (roadEl) roadEl.textContent = state.roadAddress;
+    const jibunEl = $('#addrJibun');
+    if (jibunEl) {
+      jibunEl.hidden = !state.jibunAddress;
+      jibunEl.textContent = state.jibunAddress ? '지번 · ' + state.jibunAddress : '';
+    }
+    const tags = [];
+    if (state.district) tags.push('<span class="addr-tag is-gu">' + esc(state.district) + '</span>');
+    if (state.complex) tags.push('<span class="addr-tag">' + esc(state.complex) + '</span>');
+    tags.push(state.roadSeoul
+      ? '<span class="addr-tag is-seoul">서울</span>'
+      : '<span class="addr-tag is-warn">서울 외</span>');
+    if (!state.complex) tags.push('<span class="addr-tag is-empty">단지명 직접 입력</span>');
+    if ($('#addrTags')) $('#addrTags').innerHTML = tags.join('');
+  }
+
+  function clearAddressSelection() {
+    state.roadAddress = '';
+    state.jibunAddress = '';
+    state.roadSeoul = true;
+    renderAddressPicked();
+    updateSummary();
+    toast('선택한 도로명 주소를 지웠습니다. 자치구·단지는 그대로 둡니다.');
+  }
 
   /* ---------------------------------------------------------
      Login modal (demo OAuth)
@@ -897,7 +1045,7 @@
     const done = {
       id: 'ord_sample_done', no: 'ED-' + yesterday.replace(/-/g, '') + '-0142', service: 'wash', status: 'done', sample: true,
       createdAt: new Date(now.getTime() - 36 * 3600 * 1000).toISOString(), date: yesterday, slot: '05:00',
-      place: { district: '서초구', complex: '반포자이', dong: '108동', ho: '1203호', parkSpot: '지하 2층 B2-17 기둥 앞', accessNote: '공동현관 비밀번호 1234# · 지하주차장 2번 게이트', phone: '010-4059-1234' },
+      place: { district: '서초구', complex: '반포자이', roadAddress: '서울 서초구 신반포로 270', dong: '108동', ho: '1203호', parkSpot: '지하 2층 B2-17 기둥 앞', accessNote: '공동현관 비밀번호 1234# · 지하주차장 2번 게이트', phone: '010-4059-1234' },
       options: { vehicle: '세단', plate: '12가3456', interior: true, sanitize: false, coating: true, wheel: false },
       optionSummary: '세단 · 12가3456 / 내부 청소 / 유리 발수 코팅',
       lines: [{ label: '세단 외부 세차', amount: 39000 }, { label: '내부 청소', amount: 20000 }, { label: '유리 발수 코팅', amount: 29000 }],
@@ -914,7 +1062,7 @@
     const progress = {
       id: 'ord_sample_progress', no: 'ED-' + today.replace(/-/g, '') + '-0231', service: 'trash', status: 'progress', sample: true,
       createdAt: new Date(now.getTime() - 5 * 3600 * 1000).toISOString(), date: today, slot: '02:30',
-      place: { district: '송파구', complex: '잠실 엘스', dong: '105동', ho: '802호', doorSpot: '현관 앞 우측, 택배함 옆', accessNote: '공동현관 자유 출입 (카드 태그)', phone: '010-4059-1234' },
+      place: { district: '송파구', complex: '잠실 엘스', roadAddress: '서울 송파구 올림픽로 99', dong: '105동', ho: '802호', doorSpot: '현관 앞 우측, 택배함 옆', accessNote: '공동현관 자유 출입 (카드 태그)', phone: '010-4059-1234' },
       options: { types: ['일반 쓰레기', '음식물', '재활용 · 플라스틱·비닐'], extraBags: 2, sack: true, foodBag: true },
       optionSummary: '일반 쓰레기, 음식물, 재활용 · 플라스틱·비닐 / 추가 봉투 2개 / 전용 수거백 / 음식물 봉투',
       lines: [{ label: '기본 수거 (봉투 2개까지)', amount: 9900 }, { label: '추가 봉투 2개', amount: 3000 }, { label: '전용 수거백 제공', amount: 3000 }, { label: '음식물 전용 봉투', amount: 1000 }],
@@ -924,7 +1072,7 @@
     const scheduled = {
       id: 'ord_sample_scheduled', no: 'ED-' + today.replace(/-/g, '') + '-0018', service: 'errand', status: 'scheduled', sample: true,
       createdAt: new Date(now.getTime() - 2 * 3600 * 1000).toISOString(), date: today, slot: '05:00',
-      place: { district: '용산구', complex: '이촌 한가람', dong: '201동', ho: '1502호', doorSpot: '현관 앞', accessNote: '경비실 사전 등록 완료', phone: '010-4059-1234' },
+      place: { district: '용산구', complex: '이촌 한가람', roadAddress: '서울 용산구 이촌로 200', dong: '201동', ho: '1502호', doorSpot: '현관 앞', accessNote: '경비실 사전 등록 완료', phone: '010-4059-1234' },
       options: { items: ['breakfast', 'laundry'], custom: '' },
       optionSummary: '우유·빵 문 앞 배치 / 세탁물 수거·새벽 배송',
       lines: [{ label: '우유·빵 문 앞 배치', amount: 6000 }, { label: '세탁물 수거·새벽 배송', amount: 12000 }],
@@ -948,8 +1096,14 @@
     $('#profilePlace').textContent = p && (p.district || p.complex)
       ? placeText(p) + (p.parkSpot ? ' · ' + p.parkSpot : '')
       : '아직 저장된 아파트 정보가 없습니다. 신청할 때 자동으로 저장됩니다.';
+    const profileRoad = $('#profileRoad');
+    if (profileRoad) {
+      profileRoad.hidden = !(p && p.roadAddress);
+      profileRoad.textContent = p && p.roadAddress ? p.roadAddress : '';
+    }
 
     buildDistrictSelect($('#editDistrict'), p ? p.district : '');
+    if ($('#editRoad')) $('#editRoad').value = (p && p.roadAddress) || '';
     $('#editComplex').value = (p && p.complex) || '';
     $('#editDong').value = (p && p.dong) || '';
     $('#editHo').value = (p && p.ho) || '';
@@ -979,7 +1133,7 @@
     }
     empty.hidden = true;
     wrap.innerHTML = filtered.map((o) => {
-      const meta = [formatDateKR(o.date) + ' 밤 · ' + o.slot + ' 완료', placeText(o.place), SERVICE_NAME[o.service]];
+      const meta = [formatDateKR(o.date) + ' 밤 · ' + o.slot + ' 완료', placeText(o.place), (o.place && o.place.roadAddress) || '', SERVICE_NAME[o.service]].filter(Boolean);
       const reviewBadge = o.review
         ? '<span class="order-rating">★ ' + o.review.rating.toFixed(1) + '</span>'
         : (o.status === 'done' ? '<button type="button" class="order-review" data-review="' + esc(o.id) + '">리뷰 남기기 +20 XP</button>' : '');
@@ -1037,6 +1191,7 @@
       '<div><dt>완료 희망</dt><dd>' + esc(formatDateKR(order.date)) + ' 밤 ' + esc(order.slot) + '</dd></div>' +
       '<div><dt>결제 (얼리 던 페이)</dt><dd>' + won(order.total) + '</dd></div>' +
       '<div class="full"><dt>위치</dt><dd>' + esc(placeText(order.place)) + '</dd></div>' +
+      (order.place.roadAddress ? '<div class="full"><dt>도로명 주소</dt><dd>' + esc(order.place.roadAddress) + '</dd></div>' : '') +
       (order.place.parkSpot ? '<div class="full"><dt>주차 위치</dt><dd>' + esc(order.place.parkSpot) + '</dd></div>' : '') +
       (order.place.doorSpot ? '<div class="full"><dt>문 앞 위치</dt><dd>' + esc(order.place.doorSpot) + '</dd></div>' : '') +
       '<div class="full"><dt>옵션</dt><dd>' + esc(order.optionSummary || '-') + '</dd></div>' +
@@ -1113,7 +1268,7 @@
   function buildPartnerForm(partner) {
     const p = partner || {};
     const selectedDistricts = p.districts || [];
-    $('#pDistricts').innerHTML = Object.keys(DISTRICTS).map((d) =>
+    $('#pDistricts').innerHTML = DISTRICTS.map((d) =>
       '<button type="button" class="area-chip' + (selectedDistricts.indexOf(d) > -1 ? ' is-active' : '') + '" data-area="' + esc(d) + '">' + esc(d) + '</button>'
     ).join('');
 
@@ -1289,6 +1444,7 @@
       (o.sample ? '<span class="order-sample">샘플</span>' : '') +
       '</div>' +
       '<p class="call-place">' + esc(placeText(o.place)) + '</p>' +
+      ((o.place && o.place.roadAddress) ? '<p class="call-meta">도로명 · ' + esc(o.place.roadAddress) + '</p>' : '') +
       '<p class="call-meta">' + esc(formatDateKR(o.date)) + ' 밤 · ' + esc(o.slot) + ' 완료 희망 · ' + esc(o.optionSummary || '') + '</p>' +
       '<p class="call-meta">' + phoneLine + (o.place.parkSpot ? ' · ' + esc(o.place.parkSpot) : '') + (o.place.doorSpot ? ' · ' + esc(o.place.doorSpot) : '') + '</p>' +
       (o.memo ? '<p class="call-memo">“' + esc(o.memo) + '”</p>' : '') +
@@ -1460,28 +1616,22 @@
     $('#district').addEventListener('change', (e) => {
       state.district = e.target.value;
       updateSummary();
-      if (state.complex) showComplexSuggest(state.complex);
+      renderAddressPicked();
     });
 
     const complexInput = $('#complex');
     complexInput.addEventListener('input', (e) => {
       state.complex = e.target.value;
       updateSummary();
-      showComplexSuggest(e.target.value);
+      renderAddressPicked();
     });
-    complexInput.addEventListener('focus', () => showComplexSuggest(state.complex));
-    complexInput.addEventListener('blur', () => setTimeout(hideComplexSuggest, 220));
-    complexInput.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideComplexSuggest(); });
-    $('#complexSuggest').addEventListener('mousedown', (e) => {
-      const btn = e.target.closest('button[data-complex]');
-      if (!btn) return;
-      e.preventDefault();
-      state.complex = btn.dataset.complex;
-      if (!state.district) { state.district = btn.dataset.district; $('#district').value = state.district; }
-      complexInput.value = state.complex;
-      hideComplexSuggest();
-      updateSummary();
-    });
+
+    // 도로명 주소 검색 (카카오·다음 우편번호)
+    if ($('#addrSearchBtn')) $('#addrSearchBtn').addEventListener('click', () => openAddressSearch('booking'));
+    if ($('#editAddrSearchBtn')) $('#editAddrSearchBtn').addEventListener('click', () => openAddressSearch('profile'));
+    if ($('#addrClearBtn')) $('#addrClearBtn').addEventListener('click', clearAddressSelection);
+    $$('[data-close-addr]').forEach((btn) => btn.addEventListener('click', closeAddressSearch));
+    if ($('#addrModal')) $('#addrModal').addEventListener('click', (e) => { if (e.target.id === 'addrModal') closeAddressSearch(); });
 
     [['#dong', 'dong'], ['#ho', 'ho'], ['#parkSpot', 'parkSpot'], ['#doorSpot', 'doorSpot'], ['#accessNote', 'accessNote'], ['#phone', 'phone'], ['#memo', 'memo']].forEach((pair) => {
       const el = $(pair[0]);
@@ -1609,6 +1759,7 @@
         complex: $('#editComplex').value.trim(),
         dong: $('#editDong').value.trim(),
         ho: $('#editHo').value.trim(),
+        roadAddress: $('#editRoad') ? $('#editRoad').value.trim() : ((profile.get() || {}).roadAddress || ''),
         parkSpot: $('#editPark').value.trim(),
         accessNote: (profile.get() || {}).accessNote || ''
       });
@@ -1718,7 +1869,8 @@
     // global close
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      if (!$('#orderModal').hidden) closeOrder();
+      if (!$('#addrModal').hidden) closeAddressSearch();
+      else if (!$('#orderModal').hidden) closeOrder();
       else if (!$('#reviewModal').hidden) closeReview();
       else if (!$('#chargeModal').hidden) closeCharge();
       else if (!$('#loginModal').hidden) closeLogin();

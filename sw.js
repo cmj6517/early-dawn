@@ -1,6 +1,6 @@
 /* 얼리 던 · EARLY DAWN — 오프라인 셸 (체험용)
    코드/HTML은 network-first로 항상 최신을 쓰고, 실패 시 캐시로 대체합니다. */
-const CACHE = 'early-dawn-v2';
+const CACHE = 'early-dawn-v3';
 const SHELL = [
   '/',
   '/index.html',
@@ -34,6 +34,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // 외부 출처(도로명 주소 검색용 t1.daumcdn.net 등)는 SW가 가로채지 않고 그대로 네트워크로 통과시킵니다.
   if (url.origin !== location.origin) return;
 
   // 이미지: 캐시 우선

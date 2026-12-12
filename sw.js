@@ -1,5 +1,6 @@
-/* 얼리 던 · EARLY DAWN — 오프라인 셸 캐시 (체험용) */
-const CACHE = 'early-dawn-v1';
+/* 얼리 던 · EARLY DAWN — 오프라인 셸 (체험용)
+   코드/HTML은 network-first로 항상 최신을 쓰고, 실패 시 캐시로 대체합니다. */
+const CACHE = 'early-dawn-v2';
 const SHELL = [
   '/',
   '/index.html',
@@ -15,7 +16,9 @@ const SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL)).catch(() => {})
+    caches.open(CACHE).then((cache) => Promise.all(
+      SHELL.map((url) => fetch(url, { cache: 'reload' }).then((res) => res.ok && cache.put(url, res)).catch(() => {}))
+    ))
   );
   self.skipWaiting();
 });
@@ -29,31 +32,34 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
 
-  if (req.mode === 'navigate') {
+  // 이미지: 캐시 우선
+  if (/\.(png|jpe?g|webp|svg|ico)$/i.test(url.pathname)) {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
-          return res;
-        })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('/index.html')))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(req).then((hit) => {
-      if (hit) return hit;
-      return fetch(req).then((res) => {
+      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         if (res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
         }
         return res;
-      });
-    })
+      }))
+    );
+    return;
+  }
+
+  // HTML·CSS·JS: 네트워크 우선, 실패 시 캐시
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('/index.html') : undefined)))
   );
 });

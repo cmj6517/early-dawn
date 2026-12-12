@@ -722,7 +722,7 @@
   /* ---------------------------------------------------------
      도로명 주소 검색 (카카오·다음 우편번호 서비스 · API 키 불필요)
      --------------------------------------------------------- */
-  const POSTCODE_SRC = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+  const POSTCODE_SRC = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
   let postcodeLoad = null;
   let addrContext = 'booking';
 
@@ -830,6 +830,7 @@
       const roadInput = $('#editRoad');
       if (roadInput) roadInput.value = road || jibun || address;
       if (gu && $('#editDistrict')) $('#editDistrict').value = gu;
+      else if (!isSeoul && $('#editDistrict')) $('#editDistrict').value = '';
       if (building && $('#editComplex')) $('#editComplex').value = building;
       toast(isSeoul
         ? ((gu ? gu + ' · ' : '') + '도로명 주소를 불러왔습니다.')
@@ -841,6 +842,7 @@
     state.jibunAddress = jibun && jibun !== state.roadAddress ? jibun : '';
     state.roadSeoul = isSeoul;
     if (gu) { state.district = gu; $('#district').value = gu; }
+    else if (!isSeoul) { state.district = ''; $('#district').value = ''; }
     if (building) { state.complex = building; $('#complex').value = building; }
     clearErrors();
     renderAddressPicked();

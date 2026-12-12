@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>얼리 던 · 레이아웃 QA</title>
+<style>
+  body { margin: 0; background: #17181d; color: #cbd0dc; font: 13px/1.5 system-ui, sans-serif; }
+  .row { display: flex; gap: 24px; padding: 16px; align-items: flex-start; }
+  h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #e9c87f; }
+  iframe { display: block; border: 1px solid #333; border-radius: 8px; background: #000; }
+  .measure { font-size: 11px; color: #9aa5be; margin-top: 6px; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div>
+      <h3>모바일 390 × 844</h3>
+      <iframe id="m" src="/" width="390" height="844" title="mobile 390"></iframe>
+      <p class="measure" id="mInfo">측정 중…</p>
+    </div>
+    <div>
+      <h3>태블릿 768 × 844</h3>
+      <iframe id="t" src="/" width="768" height="844" title="tablet 768"></iframe>
+      <p class="measure" id="tInfo">측정 중…</p>
+    </div>
+  </div>
+  <script>
+    function report() {
+      ['m', 't'].forEach(function (id) {
+        var f = document.getElementById(id);
+        try {
+          var doc = f.contentDocument.documentElement;
+          var overflow = doc.scrollWidth - f.clientWidth;
+          document.getElementById(id + 'Info').textContent =
+            'scrollWidth ' + doc.scrollWidth + 'px / frame ' + f.clientWidth + 'px · 가로 넘침 ' + (overflow > 0 ? overflow + 'px' : '0px');
+        } catch (e) {
+          document.getElementById(id + 'Info').textContent = '측정 불가';
+        }
+      });
+    }
+    window.addEventListener('load', function () {
+      setTimeout(report, 1200);
+      setTimeout(report, 2600);
+    });
+  </script>
+</body>
+</html>

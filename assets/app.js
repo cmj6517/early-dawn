@@ -844,7 +844,13 @@
     $('#view-dashboard').hidden = true;
     $('#view-partner').hidden = true;
     setModeButtons('customer');
+    resetBookingIfDone();
     window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function resetBookingIfDone() {
+    const success = $('#bookingSuccess');
+    if (success && !success.hidden) resetBooking();
   }
 
   function openBooking(preselect) {
@@ -1459,11 +1465,12 @@
       showComplexSuggest(e.target.value);
     });
     complexInput.addEventListener('focus', () => showComplexSuggest(state.complex));
-    complexInput.addEventListener('blur', () => setTimeout(hideComplexSuggest, 160));
+    complexInput.addEventListener('blur', () => setTimeout(hideComplexSuggest, 220));
     complexInput.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideComplexSuggest(); });
-    $('#complexSuggest').addEventListener('click', (e) => {
+    $('#complexSuggest').addEventListener('mousedown', (e) => {
       const btn = e.target.closest('button[data-complex]');
       if (!btn) return;
+      e.preventDefault();
       state.complex = btn.dataset.complex;
       if (!state.district) { state.district = btn.dataset.district; $('#district').value = state.district; }
       complexInput.value = state.complex;

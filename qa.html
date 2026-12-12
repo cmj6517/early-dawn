@@ -16,7 +16,7 @@
   <div class="row">
     <div class="cell">
       <h3>모바일 390 · 신청</h3>
-      <iframe id="m1" src="/#booking" width="390" height="844" title="mobile booking"></iframe>
+      <iframe id="m1" src="/" data-scroll="#booking" width="390" height="844" title="mobile booking"></iframe>
       <p class="measure" id="m1Info">측정 중…</p>
     </div>
     <div class="cell">
@@ -39,14 +39,19 @@
           var overflow = doc.scrollWidth - f.clientWidth;
           document.getElementById(id + 'Info').textContent =
             'scrollWidth ' + doc.scrollWidth + ' / frame ' + f.clientWidth + ' · 가로 넘침 ' + (overflow > 0 ? overflow + 'px' : '0px');
+          var sel = f.dataset.scroll;
+          if (sel) {
+            var el = f.contentDocument.querySelector(sel);
+            if (el) f.contentWindow.scrollTo(0, el.offsetTop - 70);
+          }
         } catch (e) {
           document.getElementById(id + 'Info').textContent = '측정 불가';
         }
       });
     }
     window.addEventListener('load', function () {
-      setTimeout(report, 1200);
-      setTimeout(report, 3000);
+      setTimeout(report, 1500);
+      setTimeout(report, 3200);
     });
   </script>
 </body>

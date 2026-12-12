@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="얼리 던" />
-<link rel="stylesheet" href="assets/style.css?v=20261212b" />
+<link rel="stylesheet" href="assets/style.css?v=20261212c" />
 </head>
 <body>
 
@@ -72,12 +72,20 @@
       <button class="mobile-mode is-active" data-mode="customer">입주민 모드</button>
       <button class="mobile-mode" data-mode="partner">파트너 모드</button>
     </div>
-    <a href="#services">서비스</a>
-    <a href="#process">이용 방법</a>
-    <a href="#report">새벽 리포트</a>
-    <a href="#pricing">요금</a>
-    <a href="#faq">자주 묻는 질문</a>
-    <a href="#booking" class="mobile-menu-cta">밤사이 맡기기</a>
+    <div class="mobile-customer-links">
+      <a href="#services">서비스</a>
+      <a href="#process">이용 방법</a>
+      <a href="#report">새벽 리포트</a>
+      <a href="#pricing">요금</a>
+      <a href="#faq">자주 묻는 질문</a>
+      <a href="#booking" class="mobile-menu-cta">밤사이 맡기기</a>
+    </div>
+    <div class="mobile-partner-links">
+      <a href="#partner" data-partner-nav="landing">파트너 안내</a>
+      <a href="#partner-fields" data-partner-nav="landing">활동 분야</a>
+      <a href="#partner-dash" data-partner-nav="dash">콜 대시보드</a>
+      <a href="#partner-apply" data-partner-nav="apply" class="mobile-menu-cta">파트너 가입</a>
+    </div>
   </div>
 </header>
 
@@ -1121,6 +1129,6 @@
     document.title = 'JSREJ: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason));
   });
 </script>
-<script src="assets/app.js?v=20261212b"></script>
+<script src="assets/app.js?v=20261212c"></script>
 </body>
 </html>

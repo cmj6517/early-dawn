@@ -1427,7 +1427,12 @@
     $$('[data-partner-nav]').forEach((a) => a.addEventListener('click', (e) => {
       e.preventDefault();
       setMode('partner');
-      showPartnerSub(a.dataset.partnerNav === 'dash' ? 'dash' : 'landing');
+      const target = a.dataset.partnerNav;
+      if (target === 'dash') showPartnerSub('dash');
+      else if (target === 'apply') {
+        if (!session.get()) openLogin('partner');
+        else showPartnerSub('apply');
+      } else showPartnerSub('landing');
     }));
 
     // booking entry

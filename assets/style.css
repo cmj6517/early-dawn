@@ -1274,6 +1274,14 @@ body.mode-partner .cta-band { display: none; }
   cursor: pointer;
 }
 .mobile-mode.is-active { background: rgba(233, 200, 127, 0.15); border-color: rgba(233, 200, 127, 0.4); color: var(--gold-2); font-weight: 600; }
+.mobile-exchange { display: none; }
+.mobile-partner-links { display: none; flex-direction: column; }
+body.mode-partner .mobile-customer-links { display: none; }
+body.mode-partner .mobile-partner-links { display: flex; }
+
+@media (max-width: 900px) {
+  body.mode-partner .nav-partner { display: none; }
+}
 
 /* ---------- partner landing ---------- */
 .nav-partner { display: none; }
